@@ -10,11 +10,12 @@ using SulfurNGPlus.Combat;
 using SulfurNGPlus.Profiles;
 using SulfurNGPlus.Passives;
 using SulfurNGPlus.Rules;
+using SulfurNGPlus.Weapons;
 using UnityEngine;
 
 namespace SulfurNGPlus;
 
-[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.7.0")]
+[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.8.0")]
 [BepInProcess("Sulfur.exe")]
 [BepInDependency(NpcFramework, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency(Pressure, BepInDependency.DependencyFlags.SoftDependency)]
@@ -29,10 +30,13 @@ public sealed partial class Plugin : BaseUnityPlugin
     private Diagnostics diagnostics = null!;
     internal CombatRuntime CombatRuntime = null!;
     internal RewardsRuntime RewardsRuntime = null!;
+    internal WeaponRuntime WeaponRuntime = null!;
     internal CampaignSession? RunningCampaign => campaign;
+    internal Profile? CurrentProfile => profile ?? storageProfile;
     internal bool Ready => ready;
     internal bool ExpeditionHooksReady =>
-        CombatRuntime != null && RewardsRuntime != null && CombatRuntime.Installed && RewardsRuntime.Installed;
+        CombatRuntime != null && RewardsRuntime != null && WeaponRuntime != null &&
+        CombatRuntime.Installed && RewardsRuntime.Installed && WeaponRuntime.Installed;
     internal void CombatLog(string message) => Logger.LogInfo("[NG+] " + message);
     internal void CombatWarn(string message) => Logger.LogWarning("[NG+] " + message);
     internal void CombatError(string message) => Logger.LogError("[NG+] " + message);
@@ -41,12 +45,17 @@ public sealed partial class Plugin : BaseUnityPlugin
     internal void RewardWarn(string message) => Logger.LogWarning("[NG+] " + message);
     internal void RewardError(string message) => Logger.LogError("[NG+] " + message);
     internal void RewardEvent(string message) => diagnostics?.Record(message);
+    internal void WeaponLog(string message) => Logger.LogInfo("[NG+] " + message);
+    internal void WeaponWarn(string message) => Logger.LogWarning("[NG+] " + message);
+    internal void WeaponError(string message) => Logger.LogError("[NG+] " + message);
+    internal void WeaponEvent(string message) => diagnostics?.Record(message);
     private ConfigEntry<bool> enabledTools = null!;
     private DebugPanel? panel;
     private SulfurSaveState? bound;
     private SulfurSaveState? constructed;
     private SulfurSaveState? previous;
     private Profile? profile;
+    private Profile? storageProfile;
     private int requestedSlot;
     private bool newSave, ready, church;
     private Area lastArea;
@@ -54,7 +63,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void Awake()
     {
-        Logger.LogInfo("[NG+] Phase 7: passive loot and weapon XP bonuses. Weapon quality is pending.");
+        Logger.LogInfo("[NG+] Phase 8: weapon enhancement, identity, extended ranks and sidecar persistence.");
         Logger.LogInfo($"[NG+] Rules: {SinSelection.Definitions.Count} modifiers, " +
             $"{SinSelection.MaxTier} tiers, {SinSelection.MaxSin} maximum Sin.");
         ReportPlugin(NpcFramework);
@@ -68,6 +77,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         diagnostics = new Diagnostics(root, Logger, () => enabledTools.Value && verbose.Value);
         CombatRuntime = new CombatRuntime(this);
         RewardsRuntime = new RewardsRuntime(this);
+        WeaponRuntime = new WeaponRuntime(this, store, new WeaponStore(Path.Combine(root, "saves", "weapons")));
         diagnostics.ResetExtra = () =>
         {
             CombatRuntime.ResetTelemetry();
@@ -75,6 +85,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         };
         diagnostics.ExtraExport = CombatRuntime.Snapshot;
         diagnostics.RewardsExport = RewardsRuntime.Snapshot;
+        diagnostics.WeaponsExport = WeaponRuntime.Snapshot;
         var passed = GameProbe.Check(Paths.ManagedPath, diagnostics.Assembly,
             message => Logger.LogWarning($"[NG+] {message}"));
         Logger.LogInfo($"[NG+] Startup probe: {(passed ? "PASS" : "REVIEW REQUIRED")}");
@@ -93,6 +104,7 @@ public sealed partial class Plugin : BaseUnityPlugin
             PatchCampaign();
             CombatRuntime.Install();
             RewardsRuntime.Install();
+            WeaponRuntime.Install();
             if (enabledTools.Value)
             {
                 panel = new DebugPanel(toggle, diagnostics);
@@ -103,7 +115,7 @@ public sealed partial class Plugin : BaseUnityPlugin
             ready = true;
             Logger.LogInfo("[NG+] Profile hooks ready. Developer mode={panel != null}");
             Logger.LogInfo($"[NG+] Campaign hooks ready. Expedition effects={(ExpeditionHooksReady ? "ready" : "unavailable")} " +
-                $"(combat={CombatRuntime.Installed}, rewards={RewardsRuntime.Installed}).");
+                $"(combat={CombatRuntime.Installed}, rewards={RewardsRuntime.Installed}, weapons={WeaponRuntime.Installed}).");
         }
         catch (Exception e) { Stop(e); }
     }
@@ -118,6 +130,7 @@ public sealed partial class Plugin : BaseUnityPlugin
     {
         if (instance == null) return;
         instance.Unbind();
+        instance.storageProfile = null;
         instance.previous = SulfurSaveState.active;
         instance.requestedSlot = __0;
         instance.newSave = __1;
@@ -134,9 +147,11 @@ public sealed partial class Plugin : BaseUnityPlugin
         try
         {
             if (owner.requestedSlot == __0) owner.Unbind();
+            if (owner.storageProfile?.Slot == __0) owner.storageProfile = null;
             if (!File.Exists(SulfurSaveState.GetSlotFilePath(__0)))
             {
                 owner.store.Archive(__0);
+                owner.WeaponRuntime.ArchiveSlot(__0);
                 owner.diagnostics.Record($"event=archive source=native slot={__0}");
             }
         }
@@ -233,6 +248,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         Logger.LogError($"[NG+] Profile tools disabled: {error.GetType().Name} in {error.TargetSite?.Name}. " +
             "Verify plugin versions and profile/backup files before restarting.");
         Unbind();
+        WeaponRuntime?.Uninstall();
         RewardsRuntime?.Uninstall();
         CombatRuntime?.Uninstall();
         hooks.UnpatchSelf();
@@ -242,6 +258,7 @@ public sealed partial class Plugin : BaseUnityPlugin
     {
         ready = false;
         Unbind();
+        WeaponRuntime?.Uninstall();
         RewardsRuntime?.Uninstall();
         CombatRuntime?.Uninstall();
         hooks.UnpatchSelf();

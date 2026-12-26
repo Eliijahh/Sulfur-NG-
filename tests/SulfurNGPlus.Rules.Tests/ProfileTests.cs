@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -209,8 +209,8 @@ public sealed class ProfileTests : IDisposable
     {
         var v = Visit();
         var initial = v.Current;
-        var a = new QualitySample(16, 42, 10001);
-        var b = new QualitySample(16, 42, 10001);
+        var a = new EnhancementSample(16, 42, 10001);
+        var b = new EnhancementSample(16, 42, 10001);
         a.Step();
         Assert.Equal(1000, a.Done);
         while (a.Done < a.Total) a.Step();

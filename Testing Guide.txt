@@ -1,14 +1,13 @@
 SULFUR NG+ — TESTING GUIDE
 ==========================
 
-Status: Phase 7 adds passive item-drop, SULF, rare-loot and weapon-XP bonuses
-behind a fail-closed reward hook group. Combat/reward behavior has only
-offline verification so far. Weapon enhancement tiers, item identity and
-extended ranks are still pending Phase 8. The Book allows normal positive-Sin configuration
-only when both combat and reward hooks are ready; the F6 TEST banner remains
-an optional disposable-save marker.
+Status: Phase 8 adds weapon enhancement tiers, per-instance identity, extended
+ranks and paired sidecar persistence. Combat, reward and weapon behavior has
+only offline verification so far. The Book allows normal positive-Sin
+configuration only when all three hook groups are ready; the F6 TEST banner
+remains an optional disposable-save marker.
 
-PHASE 7 BUILD AND SMOKE CHECK (no save required)
+PHASE 8 BUILD AND SMOKE CHECK (no save required)
 ------------------------------------------------
 
 From Windows PowerShell in the project root:
@@ -17,33 +16,37 @@ From Windows PowerShell in the project root:
 
 This uses the local SDK at %LOCALAPPDATA%\SulfurNGPlus\dotnet if available,
 otherwise dotnet on PATH. Override the Steam location with -SulfurDir "path".
-Expect 263 passing tests, BepInEx discovery of core 0.7.0 and NPC adapter
-0.7.0, matching hard dependencies, the real NPC Framework manifest reader
+Expect 267 passing tests, BepInEx discovery of core 0.8.0 and NPC adapter
+0.8.0, matching hard dependencies, the real NPC Framework manifest reader
 accepting the Penitent pack and its two transparent PNGs, 4/4 Core, 1/1
 Gameplay and 2/2 LevelGeneration entry points, and rejection of missing game
-assemblies. Check 7 profile/input, 8 campaign, 5 combat and 5 reward hook
-signatures, 8 IL sequences and the transpiler fixtures. The output is staged
-under artifacts\BepInEx\plugins\SulfurNGPlus and
+assemblies. Check 7 profile/input, 8 campaign, 5 combat, 5 reward and 16
+weapon hook signatures, 8 IL sequences, the density/loot transpiler fixtures
+and the weapon label fields. The output is staged under
+artifacts\BepInEx\plugins\SulfurNGPlus and
 artifacts\BepInEx\plugins\NpcFramework\Characters\Penitent.
 
 To install a verified build with SULFUR closed, run .\build.ps1 -Install.
 Launch normally, stop at the title screen and open BepInEx\LogOutput.log.
-Check for "Phase 7: passive loot and weapon XP bonuses", "Profile hooks
-ready", "Campaign hooks ready. Expedition effects=ready (combat=True,
-rewards=True).", "combat_hooks_ready source=native modifiers=9",
+Check for "Phase 8: weapon enhancement, identity, extended ranks and sidecar
+persistence", "Profile hooks ready", "Campaign hooks ready. Expedition
+effects=ready (combat=True, rewards=True, weapons=True).",
+"combat_hooks_ready source=native modifiers=9",
 "rewards_hooks_ready source=native passive=4 itemDrop sulf rareLoot weaponXp",
+"weapon_hooks_ready source=native binding=instance sidecar=hash-paired",
 "adapter_registered sulfur.ngplus.penance", "Rules: 9 modifiers, 8 tiers,
 40 maximum Sin", the NPC Framework registration report and "Startup probe:
 PASS". A fresh log should also contain framework READY and PACK lines for
 sulfur.ngplus.penitent. The old log predates this build. The offline check
-does not run Unity's Awake, Harmony binding on Mono, combat/reward hooks or
-the NPC handoff.
+does not run Unity's Awake, Harmony binding on Mono, combat/reward/weapon
+hooks, pickup/tooltip rendering or the NPC handoff.
 If the log reports "Expedition effects=unavailable", look for
-"combat_hook_error hook=install" or "reward_hook_error hook=install" and fix
-the compatibility issue before testing. In that state the Book disables rank
-increases but allows removing saved ranks; a departure with any positive rank
-is rejected with inactive_modifier. If the log shows REVIEW REQUIRED, compare
-build fingerprints before updating expected values.
+"combat_hook_error hook=install", "reward_hook_error hook=install" or
+"weapon_hook_error hook=install" and fix the compatibility issue before
+testing. In that state the Book disables rank increases but allows removing
+saved ranks; a departure with any positive rank is rejected with
+inactive_modifier. If the log shows REVIEW REQUIRED, compare build fingerprints
+before updating expected values.
 To remove this phase, close SULFUR and remove SulfurNGPlus.dll,
 SulfurNGPlus.Npc.dll and SulfurNGPlus.Rules.dll from
 BepInEx\plugins\SulfurNGPlus. Remove BepInEx\plugins\NpcFramework\Characters\
@@ -58,7 +61,7 @@ independent settings. Verify F6 outside Church shows only a read-only
 overlay. Check movement, cursor and pause after closing. Export diagnostics
 before switching slots.
 
-Book of Penance check: on a disposable unlocked slot with expedition hooks
+Book of Penance check: on a disposable unlocked slot with all expedition hooks
 ready, interact with The Penitent without arming F6. Rank increases and Apply
 should be available; TEST is absent unless you also armed the slot. Verify the
 draft leaves the saved profile unchanged until Apply, Cancel/Escape discards,
@@ -120,16 +123,15 @@ From PowerShell in the project root, run only the rules suite without Unity:
 
    & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" test tests/SulfurNGPlus.Rules.Tests -c Release --logger trx
 
-Phase 7 covers A01-A03, profile storage and failed replacement in A04, numeric
+Phase 8 covers A01-A03, profile storage and failed replacement in A04, numeric
 weapon rules in A05, native quota arithmetic in A09, 11 Church panel model
-tests, 15 CombatMath cases, nine unavailable-modifier cases, two synthetic
-density-transpiler fixtures, 33 RewardMath cases (including all 41 Sin totals,
-caps, extra-draw expectations, stochastic coin rounding, rare thresholds and
-XP) and two synthetic loot transpiler fixtures. Offline smoke checks cover
-the exact hook signatures, one main loot roll, one rare-ticket roll, the
-density rounding sequence and native mutation quota. Offline tests do not
-exercise live Harmony binding, callbacks, native save generations, the NPC
-Framework handoff, combat/reward values or Unity rendering and input.
+tests, CombatMath/RewardMath cases, transpiler fixtures, and new enhancement
+tests for display names/suffixes, extended rank XP thresholds, and sidecar
+write/read/validation/archive. Offline smoke checks cover all hook
+signatures, the density/loot IL matches, weapon label fields and native backup
+quota. Offline tests do not exercise live Harmony binding, callbacks, native
+save generations, the NPC Framework handoff, combat/reward/weapon runtime,
+sidecar hash pairing or Unity rendering and input.
 
 For the full suite once the compatibility project exists and SDK is on PATH:
 
@@ -356,7 +358,7 @@ before/after values. Item-drop before is the saturated native chance and
 after is the uncapped target; extraItemDraws and weaponXpBonusAdded are
 counters, not individual drops. Check reward_hook_error in the log if no
 sample appears. Weapon enhancement tiers, identity and extended ranks in
-W01-W10 are still pending Phase 8.
+W01-W10 are implemented with offline checks only; their live checks are pending.
 
  L01  At 0, 5, 20 and 40 Sin compare controlled kill, breakable, chest and XP
       events against the FDD. Record eligible opportunities, probabilities,
@@ -383,6 +385,14 @@ W01-W10 are still pending Phase 8.
 
 8. WEAPONS, SAVES AND COMPATIBILITY
 -----------------------------------
+
+Phase 8 implements this area, but only offline checks have run. None of
+W01-W10, sidecar save/reload, backup, drop/re-pick, insurance, shop, tooltip
+or label checks has been executed in game. Use disposable copies; always keep
+native save files and `SulfurNGPlus/saves/weapons/slot-N*.json` sidecars
+together. The exported diagnostics `weapons` block reports hook status,
+roll/restore/write counts and errors. Check the log for `weapon_hook_error`
+and `sidecar_reject` events.
 
  W01  Spawn the same eligible gun in all five enhancement tiers. Compare
       clean base damage and max durability with Standard. Check the following

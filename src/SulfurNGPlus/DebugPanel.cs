@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using BepInEx.Configuration;
 using PerfectRandom.Sulfur.Core;
@@ -29,8 +29,10 @@ internal sealed class DebugPanel
     private int[] draft = Array.Empty<int>();
     private Area selected;
     private string sin = "5", seed = "42", count = "10000";
-    private QualitySample? sample;
+    private EnhancementSample? sample;
     private bool sampling;
+    private int weaponTier = 1;
+    private string weaponMessage = "";
     public Profile? Current => visit?.Current;
     public bool IsOpen => owner != null;
     public bool Armed => visit?.Armed == true;
@@ -221,7 +223,7 @@ internal sealed class DebugPanel
             Label($"NG+{state.Tier}     Sin {state.Selection.Sin}/{state.Selection.Cap}     " +
                 $"Areas {state.Cleared.Count}/{Progression.RequiredAreas.Count}     {environment}     " +
                 $"Save: {visit.LastSave}     {(p.TestModified ? "TEST DATA" : "")}");
-            Label("Expedition hooks active: combat and passive loot/XP bonuses. Weapon quality and extended ranks are pending.");
+            Label("Expedition hooks active: combat, passive loot/XP bonuses and weapon enhancement. TEST applies only to developer fixtures.");
             if (visit.Closed)
             {
                 Label("Editing disabled. Reload this slot before continuing.");
@@ -241,7 +243,7 @@ internal sealed class DebugPanel
                     Queue(() => session.Arm(p.Slot, state.SlotGeneration),
                         $"Confirm disposable save {p.Slot} / {state.SlotGeneration:N}. Test profile changes persist.");
                 }
-                int choice = Toolbar(tab, new[] { "Progression", "Sin ranks", "Quality simulation" });
+                int choice = Toolbar(tab, new[] { "Progression", "Sin ranks", "Enhancement rolls", "Test weapon" });
                 if (choice != tab) Queue(() => { tab = choice; scroll = Vector2.zero; });
                 scroll = BeginScrollView(scroll);
                 try
@@ -250,6 +252,7 @@ internal sealed class DebugPanel
                     if (tab == 0) DrawProgress(state);
                     if (tab == 1) DrawRanks(state);
                     if (tab == 2) DrawSample();
+                    if (tab == 3) DrawTestWeapon();
                 }
                 finally { EndScrollView(); GUI.enabled = oldEnabled; }
             }
@@ -316,6 +319,47 @@ internal sealed class DebugPanel
         EditButton("Clear modifiers", Edit.Ranks, ranks: new int[draft.Length], confirm: true);
     }
 
+    private void DrawTestWeapon()
+    {
+        var runtime = Plugin.Current?.WeaponRuntime;
+        if (runtime == null || !runtime.Installed)
+        {
+            Label("Weapon hooks unavailable. Test weapon controls disabled.");
+            return;
+        }
+        Label("TEST WEAPON   |   Uses the equipped rank-capable gun's definition and the normal pickup binding path.");
+        Label("Spawned pickups can enter native saves. Use a disposable slot.");
+        BeginHorizontal();
+        for (int i = 0; i <= 4; i++)
+        {
+            string label = i == 0 ? "Standard" : "+" + i;
+            if (Button(label) && weaponTier != i) { weaponTier = i; weaponMessage = ""; }
+        }
+        EndHorizontal();
+        string tierLabel = weaponTier == 0 ? "Standard" : "+" + weaponTier;
+        if (Button($"Spawn {tierLabel} test weapon"))
+            Queue(() =>
+            {
+                runtime.SpawnTestWeapon(weaponTier, out var result);
+                weaponMessage = result;
+                message = result;
+            });
+        Label(weaponMessage);
+        int cap = runtime.EquippedEnhancementCap();
+        Label(cap > 0 ? $"Equipped enhanced weapon cap: rank {cap}. Pick up a spawned weapon before editing it." :
+            "Pick up a spawned enhanced weapon first, then reopen this tab to edit its rank.");
+        BeginHorizontal();
+        foreach (int rank in new[] { 1, 2, 5, 6, 7 })
+            if (Button($"Rank {rank}"))
+                Queue(() =>
+                {
+                    runtime.SetEquippedRank(rank, out var result);
+                    weaponMessage = result;
+                    message = result;
+                });
+        EndHorizontal();
+    }
+
     private void DrawSample()
     {
         Label("Private RNG. No items or profile changes.");
@@ -324,12 +368,12 @@ internal sealed class DebugPanel
         Label("Seed"); seed = TextField(seed, 11, Width(100));
         Label("Rolls"); count = TextField(count, 7, Width(100));
         EndHorizontal();
-        if (Button("Simulate quality rolls")) Queue(() =>
+        if (Button("Simulate enhancement rolls")) Queue(() =>
         {
             if (!int.TryParse(sin, out int s) || s < 0 || s > 40 || !int.TryParse(seed, out int n) ||
                 !int.TryParse(count, out int total) || total < 1 || total > 1000000)
             { message = "Use Sin 0-40, an integer seed and 1-1000000 rolls."; return; }
-            sample = new QualitySample(s, n, total);
+            sample = new EnhancementSample(s, n, total);
             sampling = true;
             message = "";
         });
@@ -337,8 +381,8 @@ internal sealed class DebugPanel
         Label($"Sin {sample.Rewards.Sin}   Seed {sample.Seed}   {sample.Done}/{sample.Total} rolls");
         for (int i = 0; i < 5; i++)
         {
-            decimal pct = sample.Rewards.QualityPercent[i];
-            Label($"{(Quality)i}:   expected {pct}% ({pct * sample.Done / 100:0.##})     observed {sample.Counts[i]}");
+            decimal pct = sample.Rewards.EnhancementPercent[i];
+            Label($"{EnhancementLabels.Label(i)}:   expected {pct}% ({pct * sample.Done / 100:0.##})     observed {sample.Counts[i]}");
         }
     }
 

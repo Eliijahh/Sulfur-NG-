@@ -92,6 +92,22 @@ try {
         'Items.LootManager::SelectItemsFromTable' = 'PerfectRandom.Sulfur.Core.Items.LootTable'
         'Items.InventoryItem::AddExperience' = 'System.Single'
         'DevTools.DevToolsManager::AddExperienceToCurrentWeapon' = ''
+        'InteractionManager::SpawnPickup' = 'UnityEngine.Vector3,System.Boolean,PerfectRandom.Sulfur.Core.Items.ItemDefinition,PerfectRandom.Sulfur.Core.LevelGeneration.Room,PerfectRandom.Sulfur.Core.Items.InventoryData,PerfectRandom.Sulfur.Core.World.Container,System.Single'
+        'Pickup::SetupAndSpawn' = 'UnityEngine.Vector3,System.Boolean,PerfectRandom.Sulfur.Core.Items.ItemDefinition,PerfectRandom.Sulfur.Core.LevelGeneration.Room,PerfectRandom.Sulfur.Core.Items.InventoryData,PerfectRandom.Sulfur.Core.World.Container,System.Single'
+        'InteractionManager::ExecutePickup' = 'PerfectRandom.Sulfur.Core.Pickup'
+        'Items.InventoryItem::Setup' = 'UnityEngine.Vector2,PerfectRandom.Sulfur.Core.Items.ItemDefinition,PerfectRandom.Sulfur.Core.Items.ItemGrid,System.Int32,System.Int32,PerfectRandom.Sulfur.Core.Items.InventoryData,System.Boolean'
+        'Items.InventoryItem::SetupStats' = 'PerfectRandom.Sulfur.Core.Items.InventoryData'
+        'Items.InventoryItem::DropFromPlayer' = ''
+        'Items.InventoryItem::GetSerialized' = ''
+        'Items.InventoryItem::ChangeWeaponCaliber' = 'PerfectRandom.Sulfur.Core.CaliberTypes'
+        'Items.InventoryItem::GetRankLevelProgress' = ''
+        'Items.InventoryItem::GetRankLevelProgressNormalized' = ''
+        'Items.InventoryItem::get_IsMaxRank' = ''
+        'Stats.ItemStats::SetBaseAttributes' = 'PerfectRandom.Sulfur.Core.Items.InventoryItem'
+        'UI.ItemDescription.ItemDescription::Setup' = 'PerfectRandom.Sulfur.Core.Items.InventoryItem'
+        'Items.LootManager::SpawnLootFrom' = 'PerfectRandom.Sulfur.Core.Items.LootTable,UnityEngine.Vector3,PerfectRandom.Sulfur.Core.LevelGeneration.Room'
+        'FileAccess_PC::WriteToDisk' = 'System.String,PerfectRandom.Sulfur.Core.SulfurSaveState,System.Action`1<PerfectRandom.Sulfur.Core.SaveResults>'
+        'SulfurSaveState::ReadFromDisk' = 'System.Int32,System.Boolean'
     }
     foreach ($key in $targets.Keys) {
         $class, $method = $key -split '::'
@@ -200,7 +216,17 @@ try {
     $devCalls = @(($dev.Methods | Where-Object Name -eq 'AddExperienceToCurrentWeapon').Body.Instructions | Where-Object {
         $_.Operand.Name -eq 'AddExperience' -and $_.Operand.DeclaringType.FullName -eq 'PerfectRandom.Sulfur.Core.Items.InventoryItem' })
     if ($devCalls.Count -ne 1) { throw 'DevTools XP path changed; synthetic XP exclusion would be incomplete.' }
-    Write-Host 'PASS: 7 profile/input, 8 campaign, 5 combat and 5 reward hook signatures; 8 IL sequences.'
+    $description = $game.MainModule.GetType('PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription')
+    foreach ($fieldName in 'titleTextFull','titleTextShort','flavorText') {
+        if (!($description.Fields | Where-Object Name -eq $fieldName)) { throw "Missing ItemDescription field: $fieldName" }
+    }
+    if (!($game.MainModule.GetType('PerfectRandom.Sulfur.Core.ItemDescriptionText').Fields | Where-Object Name -eq 'textComp')) {
+        throw 'Missing ItemDescriptionText.textComp.'
+    }
+    if (!($game.MainModule.GetType('PerfectRandom.Sulfur.Core.Pickup').Fields | Where-Object Name -eq 'itemText')) {
+        throw 'Missing Pickup.itemText.'
+    }
+    Write-Host 'PASS: 7 profile/input, 8 campaign, 5 combat, 5 reward and 16 weapon hook signatures; 8 IL sequences; weapon label fields.'
     $probe = [Reflection.Assembly]::LoadFrom($Plugin).GetType('SulfurNGPlus.GameProbe').GetMethod('Check')
     $report = [Action[string]]{param($message) Write-Host $message}
     $warn = [Action[string]]{param($message) Write-Warning $message}

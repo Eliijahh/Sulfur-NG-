@@ -72,6 +72,16 @@ internal sealed class ProfileStore
             new Progression(doc.Generation, new SinSelection(doc.Tier, ranks), areas), doc.TestModified, doc.Resume);
     }
 
+    // Read without creating a profile; used to validate loaded weapon sidecars
+    // before the normal slot binding happens.
+    public Profile? TryReadExisting(int slot)
+    {
+        lock (gate)
+        {
+            return File.Exists(PathFor(slot)) ? Read(slot) : null;
+        }
+    }
+
     public Profile Open(int slot)
     {
         lock (gate)

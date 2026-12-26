@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -107,7 +107,7 @@ public class BalanceTests
         Assert.Equal(1.25, mixed.DamageFactor(true));
         Assert.Equal(1.25, mixed.HealthFactor(true));
         Assert.Equal(16, mixed.Sin);
-        Assert.Equal(new[] { 22.2m, 32.2m, 29m, 13m, 3.6m }, mixed.Rewards.QualityPercent);
+        Assert.Equal(new[] { 22.2m, 32.2m, 29m, 13m, 3.6m }, mixed.Rewards.EnhancementPercent);
     }
 
     [Theory]
@@ -140,18 +140,18 @@ public class BalanceTests
         Assert.Equal(sin * 200m / 40, rewards.SulfPercent);
         Assert.Equal(sin * 100m / 40, rewards.RareLootPercent);
         Assert.Equal(sin * 100m / 40, rewards.WeaponXpPercent);
-        Assert.Equal(100m, rewards.QualityPercent.Sum());
+        Assert.Equal(100m, rewards.EnhancementPercent.Sum());
         var counts = new int[5];
         int calls = 0;
         for (int ticket = 0; ticket < 1000; ticket++)
         {
-            var quality = rewards.RollQuality(limit =>
+            var EnhancementTier = rewards.RollEnhancement(limit =>
             {
                 Assert.Equal(1000, limit);
                 calls++;
                 return ticket;
             });
-            counts[(int)quality]++;
+            counts[(int)EnhancementTier]++;
         }
         Assert.Equal(sin == 0 ? 0 : 1000, calls);
         for (int i = 0; i < 5; i++)
@@ -160,19 +160,19 @@ public class BalanceTests
             var b = QualityRows[(sin + 4) / 5][i];
             var expected = a * 10 + (b - a) * (sin % 5) * 2;
             Assert.Equal(expected, counts[i]);
-            Assert.Equal(expected / 10m, rewards.QualityPercent[i]);
+            Assert.Equal(expected / 10m, rewards.EnhancementPercent[i]);
         }
     }
 
     [Theory]
-    [InlineData(Quality.Common, 1, 1, 0, 5)]
-    [InlineData(Quality.Uncommon, 1.05, 1.25, 1, 5)]
-    [InlineData(Quality.Rare, 1.10, 1.50, 1, 5)]
-    [InlineData(Quality.Epic, 1.15, 1.75, 2, 6)]
-    [InlineData(Quality.Legendary, 1.20, 2, 3, 7)]
-    public void WeaponThresholds(Quality quality, double damage, double durability, int start, int cap)
+    [InlineData(EnhancementTier.Standard, 1, 1, 0, 5)]
+    [InlineData(EnhancementTier.Plus1, 1.05, 1.25, 1, 5)]
+    [InlineData(EnhancementTier.Plus2, 1.10, 1.50, 1, 5)]
+    [InlineData(EnhancementTier.Plus3, 1.15, 1.75, 2, 6)]
+    [InlineData(EnhancementTier.Plus4, 1.20, 2, 3, 7)]
+    public void WeaponThresholds(EnhancementTier EnhancementTier, double damage, double durability, int start, int cap)
     {
-        var weapon = new WeaponRules(quality);
+        var weapon = new EnhancementRules(EnhancementTier);
         Assert.Equal(damage, weapon.DamageFactor, 8);
         Assert.Equal(durability, weapon.DurabilityFactor);
         Assert.Equal(start, weapon.StartingRank);

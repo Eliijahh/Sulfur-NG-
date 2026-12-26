@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using ChillVibes.Sulfur.Framework;
 using SulfurNGPlus.Profiles;
@@ -160,7 +160,7 @@ internal sealed class BookPanel : NpcServicePanel
         Text(32,h-149,938,model.Error.Length > 0 ? model.Error : Description(hover >= 0 ? hover : focus),
             Paper,16,TextAnchor.MiddleLeft,46);
         Text(32,h-101,938,model.HooksReady
-            ? "Changes apply on the next expedition: combat, drops, SULF and weapon XP. Weapon quality is a preview."
+            ? "Changes apply on the next expedition: combat, drops, SULF, weapon XP and enhancement."
             : "Expedition hooks unavailable. Rank increases are disabled; remove saved ranks before applying.",Gold,16);
         if (Button(30,h-61,135,"Reset",true,focus==Reset)) Activate(Reset);
         if (Button(180,h-61,185,"Progression",true,focus==Progress)) Activate(Progress);
@@ -185,7 +185,7 @@ internal sealed class BookPanel : NpcServicePanel
             Text(12,y+7,171,Names[i],Paper);
             if (Button(183,y+5,34,"-",rank > 0,false,35)) { focus=i; model.Queue(BookAction.Remove,def.Id); }
             for (int n=0;n<def.MaxRank;n++)
-                Text(225+n*15,y+6,17,n<rank ? "●" : "○", n<rank ? Gold : Muted,16);
+                Text(225+n*15,y+6,17,n<rank ? "â—" : "â—‹", n<rank ? Gold : Muted,16);
             Text(308,y+7,44,$"{rank}/{def.MaxRank}",Paper,16);
             if (Button(353,y+5,34,"+",model.CanAdd(def.Id),false,35)) { focus=i; model.Queue(BookAction.Add,def.Id); }
             string unit = def.Id == Modifier.EliteChance ? "pp" : "%";
@@ -208,15 +208,15 @@ internal sealed class BookPanel : NpcServicePanel
         Bonus(76,"SULF drops",rewards.SulfPercent);
         Bonus(110,"Rare loot chance",rewards.RareLootPercent);
         Bonus(144,"Weapon XP",rewards.WeaponXpPercent);
-        Text(x,196,338,"BLESSINGS",Gold,20);
+        Text(x,196,338,"ENHANCEMENT CHANCES",Gold,20);
         for (int i=0;i<5;i++)
         {
             int y=237+i*34;
             var row = new Rect(x-6,y,344,32);
             if (row.Contains(Event.current.mousePosition)) hover = 9+i;
             if (focus == 9+i || hover == 9+i) Fill(row,Highlight);
-            Text(x,y,180,((Quality)i).ToString(),Rarity[i]);
-            Text(x+205,y,129,$"{rewards.QualityPercent[i]:0.#}%",Rarity[i],17,TextAnchor.MiddleRight);
+            Text(x,y,180,EnhancementLabels.Label(i),Rarity[i]);
+            Text(x+205,y,129,$"{rewards.EnhancementPercent[i]:0.#}%",Rarity[i],17,TextAnchor.MiddleRight);
         }
         Text(x,413,338,$"PROGRESSION   {model.Original.Progress.Cleared.Count}/{Progression.RequiredAreas.Count}",Gold,18);
         Text(x,441,338,ProgressText(),Paper,16,TextAnchor.UpperLeft,48);
@@ -247,9 +247,8 @@ internal sealed class BookPanel : NpcServicePanel
         }
         if (i < Reset)
         {
-            var w = new WeaponRules((Quality)(i-9));
-            return $"{w.Quality}:  +{(w.DamageFactor-1)*100:0}% damage, +{(w.DurabilityFactor-1)*100:0}% max durability. " +
-                $"Starts at rank {w.StartingRank}, max rank {w.MaxRank}, +{w.ExtraSlots} unlockable slots.";
+            var w = new EnhancementRules((EnhancementTier)(i-9));
+            return EnhancementLabels.BonusSummary(w.Tier);
         }
         return i switch { Reset => "Clear draft ranks. Area progress stays intact.", Progress => "Review confirmed area clears.",
             Cancel => "Discard changes and close.", _ => model.CanApply ? "Save these ranks for the next expedition." : "Remove unavailable ranks before saving." };
@@ -268,7 +267,7 @@ internal sealed class BookPanel : NpcServicePanel
                 Area.Witch => "Beyond the Veil", _ => area.ToString() };
             bool done = cleared.Contains(area);
             Fill(new Rect(x,y,435,46),Panel);
-            Text(x+16,y+8,400,(done ? "✓   " : "○   ")+name,done ? Gold : Paper,19);
+            Text(x+16,y+8,400,(done ? "âœ“   " : "â—‹   ")+name,done ? Gold : Paper,19);
             i++;
         }
         Bar(22,357,887,cleared.Count,count);

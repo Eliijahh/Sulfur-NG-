@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -56,7 +56,7 @@ public sealed class ChurchPanelTests : IDisposable
         Assert.Equal(80m, d.Rewards.SulfPercent);
         Assert.Equal(40m, d.Rewards.RareLootPercent);
         Assert.Equal(40m, d.Rewards.WeaponXpPercent);
-        Assert.Equal(new[] {22.2m,32.2m,29m,13m,3.6m}, d.Rewards.QualityPercent);
+        Assert.Equal(new[] {22.2m,32.2m,29m,13m,3.6m}, d.Rewards.EnhancementPercent);
         Act(model, BookAction.Progression);
         Assert.True(model.Checklist);
         Act(model, BookAction.Reset);

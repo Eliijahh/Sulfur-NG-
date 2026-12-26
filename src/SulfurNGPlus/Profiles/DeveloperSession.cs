@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using SulfurNGPlus.Rules;
@@ -131,7 +131,7 @@ internal sealed class DeveloperSession
     }
 }
 
-internal sealed class QualitySample
+internal sealed class EnhancementSample
 {
     private readonly Random random;
     private readonly Func<int, int> next;
@@ -141,7 +141,7 @@ internal sealed class QualitySample
     public Rewards Rewards { get; }
     public int[] Counts { get; } = new int[5];
 
-    public QualitySample(int sin, int seed, int total)
+    public EnhancementSample(int sin, int seed, int total)
     {
         if (total < 1 || total > 1000000) throw new ArgumentOutOfRangeException(nameof(total));
         Seed = seed;
@@ -154,6 +154,6 @@ internal sealed class QualitySample
     public void Step()
     {
         int end = Math.Min(Total, Done + 1000);
-        for (; Done < end; Done++) Counts[(int)Rewards.RollQuality(next)]++;
+        for (; Done < end; Done++) Counts[(int)Rewards.RollEnhancement(next)]++;
     }
 }

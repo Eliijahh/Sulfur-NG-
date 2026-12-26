@@ -1,13 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SulfurNGPlus.Rules;
 
-public enum Quality { Common, Uncommon, Rare, Epic, Legendary }
-
 public sealed class Rewards
 {
-    // Columns follow Quality order. Each step is five Sin.
+    // Columns follow EnhancementTier order. Each step is five Sin.
     private static readonly int[,] Milestones =
     {
         { 100,  0,  0,  0,  0 },
@@ -30,7 +28,7 @@ public sealed class Rewards
     public double SulfFactor => 1 + 0.05 * Sin;
     public double RareLootFactor => 1 + 0.025 * Sin;
     public double WeaponXpFactor => 1 + 0.025 * Sin;
-    public IReadOnlyList<decimal> QualityPercent { get; }
+    public IReadOnlyList<decimal> EnhancementPercent { get; }
 
     public Rewards(int sin)
     {
@@ -42,22 +40,22 @@ public sealed class Rewards
         var chances = new decimal[Milestones.GetLength(1)];
         for (int i = 0; i < chances.Length; i++)
             chances[i] = (1 - t) * Milestones[lower, i] + t * Milestones[upper, i];
-        QualityPercent = Array.AsReadOnly(chances);
+        EnhancementPercent = Array.AsReadOnly(chances);
     }
 
     // Interpolation has 0.2 percentage point resolution. Integer tickets avoid
     // floating-point boundary errors and let tests exhaust the full distribution.
     public const int Tickets = 1000;
-    public Quality RollQuality(Func<int, int> nextExclusive)
+    public EnhancementTier RollEnhancement(Func<int, int> nextExclusive)
     {
-        if (Sin == 0) return Quality.Common;
+        if (Sin == 0) return EnhancementTier.Standard;
         int ticket = nextExclusive(Tickets);
         if (ticket < 0 || ticket >= Tickets) throw new ArgumentOutOfRangeException(nameof(nextExclusive));
-        for (int i = 0; i < QualityPercent.Count; i++)
+        for (int i = 0; i < EnhancementPercent.Count; i++)
         {
-            ticket -= (int)(QualityPercent[i] * Tickets / 100);
-            if (ticket < 0) return (Quality)i;
+            ticket -= (int)(EnhancementPercent[i] * Tickets / 100);
+            if (ticket < 0) return (EnhancementTier)i;
         }
-        throw new InvalidOperationException("Incomplete quality distribution.");
+        throw new InvalidOperationException("Incomplete EnhancementTier distribution.");
     }
 }

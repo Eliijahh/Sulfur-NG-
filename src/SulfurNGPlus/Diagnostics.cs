@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,6 +23,7 @@ internal sealed class Diagnostics
     public Action? ResetExtra { get; set; }
     public Func<object?>? ExtraExport { get; set; }
     public Func<object?>? RewardsExport { get; set; }
+    public Func<object?>? WeaponsExport { get; set; }
     private long sequence;
 
     public Diagnostics(string root, ManualLogSource logger, Func<bool> verbose)
@@ -83,7 +84,7 @@ internal sealed class Diagnostics
         logger.LogError("[NG+] " + message);
     }
 
-    public string Export(string environment, QualitySample? sample)
+    public string Export(string environment, EnhancementSample? sample)
     {
         var p = profile ?? throw new InvalidOperationException("No active profile.");
         var payload = new
@@ -100,10 +101,11 @@ internal sealed class Diagnostics
                 .Distinct().OrderBy(name => name).ToArray(),
             combat = ExtraExport?.Invoke(),
             rewards = RewardsExport?.Invoke(),
+            weapons = WeaponsExport?.Invoke(),
             sample = sample == null ? null : new
             {
                 sample.Seed, sample.Total, sample.Done, sample.Rewards.Sin,
-                expectedPercent = sample.Rewards.QualityPercent, sample.Counts
+                expectedPercent = sample.Rewards.EnhancementPercent, sample.Counts
             }
         };
         Directory.CreateDirectory(directory);

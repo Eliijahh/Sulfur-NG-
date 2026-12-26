@@ -40,8 +40,9 @@ public sealed partial class Plugin
             // A failed native load can construct a replacement character in slot 1.
             if (save.slotIndex != requestedSlot || newSave != ReferenceEquals(constructed, save))
                 throw new InvalidDataException("Unconfirmed slot identity.");
-            if (newSave) store.Archive(save.slotIndex);
+            if (newSave) { store.Archive(save.slotIndex); WeaponRuntime?.ArchiveSlot(save.slotIndex); }
             profile = store.Open(save.slotIndex);
+            storageProfile = profile;
             bound = save;
             previous = constructed = null;
             diagnostics.Bind(profile);
