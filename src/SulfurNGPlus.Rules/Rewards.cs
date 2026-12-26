@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+
+namespace SulfurNGPlus.Rules;
+
+public enum Quality { Common, Uncommon, Rare, Epic, Legendary }
+
+public sealed class Rewards
+{
+    // Columns follow Quality order. Each step is five Sin.
+    private static readonly int[,] Milestones =
+    {
+        { 100,  0,  0,  0,  0 },
+        {  50, 35, 15,  0,  0 },
+        {  35, 36, 22,  7,  0 },
+        {  24, 33, 28, 12,  3 },
+        {  15, 29, 33, 17,  6 },
+        {  10, 24, 36, 21,  9 },
+        {   7, 19, 37, 24, 13 },
+        {   5, 14, 37, 28, 16 },
+        {   3, 10, 37, 30, 20 }
+    };
+
+    public int Sin { get; }
+    public decimal ItemDropPercent => 3.75m * Sin;
+    public decimal SulfPercent => 5m * Sin;
+    public decimal RareLootPercent => 2.5m * Sin;
+    public decimal WeaponXpPercent => 2.5m * Sin;
+    public IReadOnlyList<decimal> QualityPercent { get; }
+
+    public Rewards(int sin)
+    {
+        if (sin < 0 || sin > SinSelection.MaxSin) throw new ArgumentOutOfRangeException(nameof(sin));
+        Sin = sin;
+        int lower = sin / SinSelection.SinPerTier;
+        int upper = Math.Min(lower + 1, SinSelection.MaxTier);
+        decimal t = (sin % SinSelection.SinPerTier) / (decimal)SinSelection.SinPerTier;
+        var chances = new decimal[Milestones.GetLength(1)];
+        for (int i = 0; i < chances.Length; i++)
+            chances[i] = (1 - t) * Milestones[lower, i] + t * Milestones[upper, i];
+        QualityPercent = Array.AsReadOnly(chances);
+    }
+
+    // Interpolation has 0.2 percentage point resolution. Integer tickets avoid
+    // floating-point boundary errors and let tests exhaust the full distribution.
+    public const int Tickets = 1000;
+    public Quality RollQuality(Func<int, int> nextExclusive)
+    {
+        if (Sin == 0) return Quality.Common;
+        int ticket = nextExclusive(Tickets);
+        if (ticket < 0 || ticket >= Tickets) throw new ArgumentOutOfRangeException(nameof(nextExclusive));
+        for (int i = 0; i < QualityPercent.Count; i++)
+        {
+            ticket -= (int)(QualityPercent[i] * Tickets / 100);
+            if (ticket < 0) return (Quality)i;
+        }
+        throw new InvalidOperationException("Incomplete quality distribution.");
+    }
+}

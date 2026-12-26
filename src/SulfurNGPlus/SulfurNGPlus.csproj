@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\SulfurNGPlus.Rules\SulfurNGPlus.Rules.csproj" />
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedDir)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="Mono.Cecil" HintPath="$(BepInExCore)\Mono.Cecil.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExCore)\0Harmony.dll" Private="false" />
+    <Reference Include="PerfectRandom.Sulfur.Core" HintPath="$(ManagedDir)\PerfectRandom.Sulfur.Core.dll" Private="false" />
+    <Reference Include="PerfectRandom.Sulfur.Gameplay" HintPath="$(ManagedDir)\PerfectRandom.Sulfur.Gameplay.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(ManagedDir)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(ManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="Unity.InputSystem" HintPath="$(ManagedDir)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="CharacterMovementFundamentals" HintPath="$(ManagedDir)\CharacterMovementFundamentals.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="ValidateSulfurInstallation" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)\PerfectRandom.Sulfur.Core.dll') Or !Exists('$(BepInExCore)\BepInEx.dll')"
+           Text="SULFUR with BepInEx 5 required. Pass -p:SulfurDir=... pointing to the folder containing Sulfur.exe." />
+  </Target>
+</Project>

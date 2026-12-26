@@ -1,0 +1,437 @@
+SULFUR NG+ — TESTING GUIDE
+==========================
+
+Use Development Status.md for installed features and verified results.
+Phase 4 live checks require disposable saves. NPC and combat checks come later.
+
+PHASE 4 BUILD AND SMOKE CHECK (no save required)
+------------------------------------------------
+
+From Windows PowerShell in the project root:
+
+   .\build.ps1
+
+This uses the local SDK at %LOCALAPPDATA%\SulfurNGPlus\dotnet if available,
+otherwise dotnet on PATH. Override the Steam location with -SulfurDir "path".
+Expect passing rules tests, BepInEx discovery of sulfur.ngplus.core, 4/4 Core, 1/1 Gameplay and
+2/2 LevelGeneration entry points plus rejection of a missing game directory.
+Check 7 profile/input and 8 campaign hook signatures and 4 IL sequences.
+The output is staged under artifacts\BepInEx\plugins\SulfurNGPlus.
+
+To install a verified build with SULFUR closed, run .\build.ps1 -Install.
+Launch normally, stop at the title screen and open BepInEx\LogOutput.log.
+Check for "Phase 4: campaign progression", "Profile hooks ready", "Campaign
+hooks ready", "Rules: 9 modifiers, 8 tiers, 40 maximum Sin",
+the NPC Framework and Dynamic Pressure
+registration reports, and "Startup probe: PASS". No slot selection is needed.
+The offline check does not run Unity's Awake. If the log shows REVIEW REQUIRED,
+compare build fingerprints before updating the expected values. To remove
+this phase, close SULFUR and remove SulfurNGPlus.dll and SulfurNGPlus.Rules.dll
+from BepInEx\plugins\SulfurNGPlus.
+
+First live check: use a disposable save and follow section 1 below. In the
+Church, arm the slot, simulate Mark vanilla clear, allocate maximum Sin and
+complete Caves. Close with Escape. Reload and verify NG+1, 5/5 Sin, Caves
+credited and TEST disarmed. Confirm a different slot has independent settings.
+Verify F6 outside Church shows only a read-only overlay. Check movement,
+cursor and pause after closing. Export diagnostics before switching slots.
+
+Profiles are local: BepInEx\config\SulfurNGPlus\saves\slot-N.json. The .bak
+holds the preceding successful revision. On corruption, close SULFUR, preserve
+both files separately and restore a known matching profile and native save.
+Never mix files from different characters. Deletion/reuse observed by the
+plugin moves old profiles under saves\archive. If the plugin was absent or
+Steam Cloud replaced the slot, manually verify the pair before launching.
+
+The remaining sections apply as the corresponding features are implemented.
+
+Use Functional Design Document.txt for balance values and Technical Design
+Document.md section 9 for the developer tools. Run a test only once its feature
+exists. Mark unavailable prerequisites BLOCKED, never PASS.
+
+1. PREPARE A SAFE TEST INSTALLATION
+-----------------------------------
+
+1. Close SULFUR. Back up the native saves, backups, mod sidecars and BepInEx
+   configuration together. Verify the native location using the game's slot
+   path reported locally by the save adapter. Check Steam Cloud sync before
+   restoring files. Use disposable slots only; never test on a main character.
+2. Prepare A (new, unfinished), B (already defeated the Witch) and, if possible,
+   a copy just before the first Witch kill. Record each slot index. Use separate
+   snapshots if there are too few slots. Keep an untouched baseline for each.
+3. Start with BepInEx, NPC Framework, the NG+ plugins and character pack alone.
+   Keep a second profile with the usual mods, including Dynamic Pressure.
+4. Launch once with developer mode off. Check BepInEx/LogOutput.log for the
+   framework, NG+ core, NPC integration and required patch groups. F6 must do
+   nothing. Save the log before relaunching. Close the game.
+5. In BepInEx/config/sulfur.ngplus.core.cfg set the following and relaunch:
+
+   [Developer]
+   Enabled = true
+   ToggleKey = F6
+   VerboseLogging = true
+
+6. In the Church, press F6. Confirm slot, generation, tier and hook health.
+   Before arming, verify mutation controls are disabled. Confirm the
+   disposable slot to arm. Verify TEST is visible. Re-arm after every return.
+   Never operate the debug panel and NPC menu simultaneously.
+7. Use Export diagnostics before switching saves or exiting. Collect the JSON
+   under BepInEx/config/SulfurNGPlus/diagnostics/ and the matching log.
+
+2. AUTOMATED CHECKS
+-------------------
+
+From PowerShell in the project root, run only the rules suite without Unity:
+
+   & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" test tests/SulfurNGPlus.Rules.Tests -c Release --logger trx
+
+Phase 4 covers A01-A03, profile storage and failed replacement in A04, numeric
+weapon rules in A05 and native quota arithmetic in A09. Offline tests do not
+exercise live callbacks, native save generations or Unity menu behavior.
+
+For the full suite once the compatibility project exists and SDK is on PATH:
+
+   $game = 'C:\Program Files (x86)\Steam\steamapps\common\SULFUR'
+   dotnet test tests/SulfurNGPlus.Rules.Tests --logger trx
+   dotnet build SulfurNGPlus.sln -c Release -p:SulfurDir="$game"
+   dotnet test tests/SulfurNGPlus.Compatibility.Tests -p:SulfurDir="$game" --logger trx
+
+Save TRX reports. Require all applicable cases to run. Check any skipped cases.
+The automated suites must cover:
+
+ A01  All nine rank minima/maxima, negative and oversized ranks, unsupported
+      modifiers, two-point attack speed and the 40-point total. Check every
+      selectable Sin total against each tier in the matrix below.
+ A02  Compare four bonuses and five quality probabilities against the FDD for
+      every milestone. Check all 41 Sin totals: sums 100%, no negative weights,
+      correct interpolation, boundary rolls and no bonus RNG at zero.
+ A03  Replay first clear, every area last, two orders, duplicate and stale
+      callbacks, alias routes, missing areas, lower Sin, early exits, death,
+      resume, overlapping completion signals and tier-8 saturation.
+ A04  Switch slots, delete/reuse one, reload and restore backups. Inject failed
+      writes, out-of-order callbacks, malformed records and mismatched save
+      generations. Verify no cross-slot commit or silent loss of the good copy.
+ A05  Test all quality stat factors, starting XP/rank, each threshold just
+      below/at/above, maximum rank, free slots, saved damage and durability,
+      idempotent rebuilds, and rejection of unsafe rank reductions.
+ A06  Check all required game methods, overloads, framework API and iterator
+      patch match counts. Feed an incompatible fixture to verify safe shutdown
+      of the affected feature and a useful diagnostic.
+ A07  Include the exact static MutateEnemies signature (by-ref RNG), one
+      validRooms * packDensity -> CeilToInt match, the distinct room-limit
+      expression, the PC string-path writer and all three rank methods.
+      Check no patch changes the shared node, vanilla definition or packBudget.
+ A08  Feed fake storage callback sequences [OK], [NO_SPACE, OK],
+      [UNKNOWN_ERROR, OK], null callback, exception and late/stale completion.
+      Expect one published binding generation only for a verified successful
+      write. Preserve the caller's native callback sequence. Either error must
+      prevent publication even if OK follows. Never fill the real disk.
+ A09  Feed a fixed candidate list to the quota calculation. With 20 candidates
+      and p=0.25 expect 5/7/9/11 attempts at ranks 0/1/2/3. Check empty batches,
+      one candidate, p=0.95 at rank 3 (cap 1), and unknown or excluded routes.
+      Test the game's float multiplication and truncation, not rounded counts.
+
+3. NG+ COUNTER AND SIN LIMITS
+----------------------------
+
+ P01  Load A before any fixture edits. Expect tier 0, cap 0, no Manage Sins.
+      Load B without an NG+ profile. Expect tier 1, cap 5 and empty checklist.
+      Reload B twice: it stays at tier 1. Return to A: still locked.
+ P02  On the pre-Witch copy, defeat the Witch normally. Return to the Church.
+      Expect one native unlock, tier 1, zero allocated Sin, no credited NG+
+      areas. Restart to verify. Separately, on A, use Mark vanilla clear twice:
+      expect the same NG+ state and no vanilla achievement or checkpoint edit.
+ P03  Run each matrix row with Set tier. This is fixture setup only. It clears
+      ranks and checklist. Check the panel, NPC menu and matching log values.
+
+      Tier   Cap   Accept up to   Reject requested total   After full clear
+       0       0         0                 1               1 (first Witch)
+       1       5         5                 6               2
+       2      10        10                11               3
+       3      15        15                16               4
+       4      20        20                21               5
+       5      25        25                26               6
+       6      30        30                31               7
+       7      35        35                36               8
+       8      40        40                41               8 (retain clears)
+
+      For tiers 1–8:
+      a. Clear modifiers. Maximize one affordable modifier, then use Allocate
+         maximum. Verify exact cap, all ranks legal and every plus disabled.
+      b. Remove one one-point rank. Try adding attack speed with one point
+         left. It must be disabled. If attack speed is already maxed, verify
+         the max-rank reason; use NG+4 with attack speed below max for cost.
+      c. Apply a legal selection. Try an over-cap rank vector through Set ranks.
+         Expect rejection without partial changes. At tier 8, 41 also exceeds
+         the available ranks. Confirm all nine maxed total exactly 40.
+      d. Save and reload. Confirm the counter, cap and legal ranks persist.
+         A fixture reset to tier 0 on a completed slot can unlock on reload;
+         use a genuinely unfinished slot for the locked-state test.
+
+4. TIER TRANSITIONS: SIMULATED RULES AND REAL HOOKS
+--------------------------------------------------
+
+Phase 4: for positive Sin, enable developer mode and use F6 to prepare a
+disposable profile. The game still uses vanilla combat and reward rules.
+Use F6 and the log for checks that also mention the future NPC panel.
+For a real departure, record event=departure and the attempt ID. Follow
+event=transition and event=stage_exit. Only an event=exit for the outgoing
+area or a verified Witch death can lead to credit. Confirm event=commit
+result=OK and check the saved state after restart. A resume should log
+event=resume with the original ID. Record the exact route if credit fails;
+avoid using simulated clears to finish a native test.
+
+ P04  Simulation, repeat for tiers 1–8:
+      1. Set tier, Allocate maximum, All except selected = Caves.
+      2. Remove one point. Complete selected area. Expect below_cap, unchanged
+         checklist and tier. Restore maximum, then complete an already checked
+         area. Expect duplicate, unchanged count.
+      3. Complete Caves. Check the matrix above. Tiers 1–7 advance once, cap
+         increases by 5, ranks stay unchanged, checklist resets. Tier 8 keeps
+         its full checklist. Repeat the final event; no extra unlock.
+      4. Reset areas and run Complete all at maximum. Expect at most one tier
+         increase per batch. Inspect source=simulation. Reload to confirm.
+
+ P05  Native trigger test: leave one area outstanding and finish it in game.
+      1. On a campaign-accessible test save, set NG+3, Allocate maximum (15),
+         All except selected = Caves. Confirm all other areas are credited.
+      2. Close F6, enter the Caves and finish an intermediate stage. No credit.
+         Extract early. Verify the Caves are still outstanding.
+      3. At 14 Sin clear the Caves normally. Expect no credit. Set 15 Sin again.
+      4. Enter and actually finish the Caves. Do not use Complete selected area
+         or Complete all. Inspect the outgoing environment and native event.
+      5. Expect one credited Caves event, one 3 -> 4 transition, cap 20,
+         empty checklist, 15 allocated, successful commit. Restart and verify
+         in both panels. The next area cannot count at the old 15 Sin.
+      6. Repeat the successful final-clear path with each required area last,
+         including a bossless area, both Hedge Maze entrances where available,
+         and the Witch. Check bridge/canyon/optional routes against the live
+         map. No connector, alias or repeated death callback may double count.
+      7. Repeat a native final clear at each tier, including 8. For release,
+         complete one entire NG+ tier naturally without seeding the checklist.
+         Confirm every required area is reachable and credited exactly once.
+
+ P06  With partial progress, die, reload and change rank distribution while
+      retaining the same total. Old credits survive. Resume a supported saved
+      expedition: confirm the same attempt and settings. Test a mismatched
+      snapshot in fixtures: no credit, with a diagnostic. Test Endless, hubs,
+      onboarding and optional challenges: no campaign progression or bonuses.
+ P07  Give A and B different tiers, ranks and checklists. Alternate twice,
+      restart, delete only a disposable A and recreate it. New A starts locked
+      with a new generation; B is unchanged. Old debug authorization must fail.
+
+5. CHURCH MENU AND DEVELOPER SAFETY
+------------------------------------
+
+ U01  Test Manage Sins and Leave in both standard and Christmas Church layouts.
+      Verify mouse, Tab/Shift+Tab, arrows, Enter/Space, Escape and supported
+      controller input. Check narrow and wide windows, scrolling, focus,
+      tooltips and cursor/pause release on close and scene change.
+ U02  At NG+4 enter ranks 3,2,1,2,2,1,1,1,1 in FDD order. Expect 16/20,
+      +60/+80/+40/+40 percent bonuses, and quality probabilities
+      22.2/32.2/29.0/13.0/3.6 percent. Verify warning below cap, eligibility
+      at cap and no NG+9 prompt. Compare all quality tooltips with the FDD.
+ U03  Open Progression, then Back. Draft and focus survive. Reset then Cancel:
+      old settings survive. Apply twice quickly: one commit. Reload. Verify
+      Escape from either view discards edits. Failed write retains old values.
+ U04  Attempt edits during an expedition and over dialogue. Expect no mutation.
+      Change slot or scene with queued commands; confirm no stale action runs.
+      Test developer mode disabled and NPC Framework absent separately. Without
+      the framework, verify known weapons restore and no forced difficulty.
+ U05  Fresh NPC launch. The old log predates NPC Framework installation.
+      a. Ensure one NpcFramework.dll, its Characters/Penitent/character.json
+         and the adapter are in the documented locations. Check the manifest
+         service is sulfur.ngplus.penance. Start a new session and check the
+         log timestamp, framework 0.7.4, NPC_FRAMEWORK_PACK for the character,
+         NPC_FRAMEWORK_READY and adapter_registered. Record each separately.
+      b. For a missing pack check NPC_FRAMEWORK_PACK_ERROR. For a missing
+         framework check loader dependencies and NPC_FRAMEWORK_LOAD_ERROR.
+         If registered but invisible check F7 visibility, placement and the
+         active Church layout before changing dependencies.
+      c. In a disposable profile test a missing adapter and an invalid pack
+         separately, restarting each time. Expect no broken service action,
+         no duplicate NPC and a useful diagnostic. Restore the good package.
+ U06  On a completed slot, enter conversation and choose Manage Sins. Expect
+      one "NPC_FRAMEWORK_SCRIPT opened sulfur.ngplus.penance" after dialogue,
+      one panel and no accidental game input. Use Escape in both views, then
+      Leave, Apply, reopen and repeat. Try F6 during the panel. Confirm pause,
+      cursor and controls restore each time. In a test host simulate a Draw
+      exception or unload: expect Dispose once and no outstanding modal locks.
+
+6. COMBAT AND SPAWNS
+--------------------
+
+ C01  On a test tier 8 save reset counters and run a zero-Sin baseline. Keep
+      weapon, gear, enemy type, hit location, distance and area comparable.
+      Repeat with each modifier alone at rank 1 and maximum, then all at 40.
+      Export pre/post values for each run. Use the same controlled conditions
+      for boss comparisons. Compare at the hook before armor or other effects.
+ C02  At maximum expect enemy damage and HP x2, movement x1.30, attack cooldown
+      divided by 1.30, player healing x0.50, boss HP and damage x2 independently.
+      Verify melee, ranged, status damage, healing food, regeneration, boss phase
+      changes, respawn and pooled units. Check no x4 boss scaling, accelerated
+      animations, double application, reduced loading HP or affected allies.
+ C03  Compare at least 30 generated stages per density setting in the same
+      region. Record pack budgets, eligible spawn counts, performance and stuck
+      rooms. Target x2 eligible population at rank 5. Investigate placement caps
+      and systematic misses. Ensure mandatory encounters can still complete.
+ C04  Native mutations (proposed elite definition). Disable Dynamic Pressure
+      for the baseline. At ranks 0, 1, 2 and 3 run regular packs and ambushes
+      separately. For each batch record source, base fraction p, list size N,
+      adjusted fraction, quota, skips and distinct ActiveMutations changes.
+      Expect adjusted fraction min(1, p + 0.10 * rank) exactly once, and
+      truncation of N * adjusted fraction. Compare each source to its own p.
+      Actual mutations may be fewer due to restrictions. Explain shortfalls
+      from the trace; do not infer a defect from one small rounded batch.
+ C05  Check disabled mutations, PreventMutations, empty allowed lists and
+      overlapping batches using fixtures if necessary. Verify no new mutation
+      on protected units, bosses, civilians, hubs or Endless. No duplicate
+      adjustment to the same batch, invalid selection, crash or extra RNG at
+      rank zero. Verify visibly mutated enemies match the logged interpretation
+      and record any enemy type that should be excluded.
+
+7. PASSIVE REWARDS AND WEAPON QUALITY
+-------------------------------------
+
+ L01  At 0, 5, 20 and 40 Sin compare controlled kill, breakable, chest and XP
+      events against the FDD. Record eligible opportunities, probabilities,
+      amounts and actual outputs separately. At 40 expect factors 2.5 for item
+      drops, 3 for SULF, 2 for eligible rare loot chance and 2 for earned XP.
+      Account for probability caps and stochastic rounding. Compare per event,
+      not total loot from more enemies. Check ammo, repair kits, disabled drops,
+      prices, repairs, sales and refunds. No doubled coin or XP path.
+ L02  Use Simulate quality rolls with seed 42 and 10,000 rolls for every
+      milestone plus 1, 16 and 39 Sin. Repeat the seed to confirm reproducibility.
+      Impossible tiers must never appear. For each nonzero probability p in
+      decimal form flag counts differing from 10000*p by more than
+      5*sqrt(10000*p*(1-p)) for investigation. Check exact boundary tests too.
+      Simulation must leave inventory, campaign RNG and real counters unchanged.
+ L03  Observe real weapon drops from enemies, bosses and randomized chests.
+      Confirm one roll per eligible new gun. Check proposed exclusions: vendors,
+      scripted rewards, starter items, player drops and restored weapons.
+      Lower Sin and re-pick a gun: its original quality stays unchanged.
+ L04  Play normal expeditions after a death. Record weapons found, ammo spent,
+      ammo recovered, SULF earned, repairs, breakages and time to rebuild.
+      Report frustration or trivialization separately from calculation errors.
+
+8. WEAPONS, SAVES AND COMPATIBILITY
+-----------------------------------
+
+ W01  Spawn the same eligible gun in all five qualities. Compare clean base
+      damage and max durability with Common. Check the following in order:
+
+      Quality       Damage   Durability   Start   Cap   Extra slots at cap
+      Common        +0%      +0%            0      5          0
+      Uncommon      +5%      +25%           1      5          0
+      Rare          +10%     +50%           1      5          0
+      Epic          +15%     +75%           2      6          1
+      Legendary     +20%     +100%          3      7          2
+
+ W02  Set equipped rank below each cap and earn the last rank normally. Verify
+      XP bar, tooltip, rank-up and slot count. Apply six/seven compatible
+      enchantments to Epic/Legendary. Reject excess, illegal combinations and
+      unsafe rank reductions. Test a shotgun and an unusual projectile weapon.
+ W03  Damage and repair weapons, add/remove oils, change equipment and switch
+      to zero Sin. No free repairs, duplicated bonuses or lost enchantments.
+      Swap two identical models of different quality across inventory/stash,
+      reload twice, drop/recover, test insurance and supported buyback. Check
+      rank, XP, ammo, current condition and attachments stay with each copy.
+ W04  Restore a matched test backup. With a separate copy test missing/corrupt
+      sidecar and mismatched generations. Expect warning and safe recovery,
+      never silent reassignment. Do not save valuable extended-rank weapons
+      without the plugin. Verify downgrade on disposable copies before release.
+ W05  Repeat representative tests with Dynamic Pressure, RarityColors, Enemy
+      Health Bars and Mod Options enabled. Check reinforcement counts separately,
+      boss health bars, stale/duplicate labels, hotkeys and Harmony conflicts.
+
+ W06  Pickup and drop identity:
+      a. Find a fresh eligible gun with a full backpack. Record its short ID
+         and quality. Fail pickup twice, free space and pick it up. Expect the
+         original roll, one binding and no extra item. Repeat into an empty
+         equipment slot. Confirm a fresh gun retained native null-data behavior.
+      b. Manually drop and pick up the gun twice. Observe the DropFromPlayer
+         transfer even when GetSerialized was never called. Check ID, condition,
+         attachments, caliber, rank and quality. Repeat with a second copy.
+      c. Generate two guns of the same model with different quality. Equalize
+         rank, ammo, current durability and attachments. Swap grid positions
+         and containers, saving and restarting between moves. Compare each ID
+         against its last recorded location. Reused pickups must lose old IDs.
+
+ W07  Insure two bound guns using native rules. On disposable runs test death
+      while carrying one and death after dropping the other, if eligible.
+      Check which weapons vanilla actually puts in INSURED_ITEMS. Restart and
+      collect each returned gun from the Church. Expect original identity,
+      no new quality roll and native insurance consumption. Sell another gun
+      and buy it back before stock refresh; test again after reloading if the
+      vendor retains it. Other stock must never inherit its quality.
+
+ W08  PC save recovery. Use paired copies of native and mod files. Under
+      Application.persistentDataPath identify Sulfur_SaveSlot_{slot}.sss and
+      Sulfur_SaveSlot_{slot}-BACKUP.sss. The temporary .bak is not that backup.
+      Capture two generations with different equipment. Verify the active
+      load uses the primary bindings; exercise backup loading with the matching
+      backup bindings. A save menu preview must not switch the active profile.
+      On copies, mismatch the native generation and sidecar. Expect a warning,
+      no guessed matches and retention of the good pair. Use A08 and an
+      interrupted-write fixture to check failure between native and sidecar
+      commits. Restore the known pair with the game closed before continuing.
+
+ W09  Extended rank progression. Set Epic and Legendary to rank 5, then earn
+      XP through real kills. Check XP attribution, HUD bar, tooltip and free
+      slots before/after each threshold. Proposed total XP: rank 5 = 1953.125,
+      rank 6 = 4882.8125, rank 7 = 12207.03125. Epic stops at 6; Legendary
+      continues to 7; Common/Uncommon/Rare stop at 5. At cap expect a full bar.
+      Equip compatible oils at 6/7 through both grid and paperdoll. Save and
+      reload; inspect the last enchantment, scrolling, tooltip reuse and HUD.
+      At Telia check rank eligibility below 5 and at 5/6/7 with otherwise
+      valid offerings. Rank 5 must remain sufficient. Cancel before sacrifice.
+
+ W10  Stat reconstruction. Compare starting XP of a fresh gun with reloading a
+      partially levelled one. Record base damage, max and current durability.
+      Change caliber and change back where supported, add/remove a compatible
+      oil, equip/unequip and reload three times. Expect one quality factor at
+      each step, no XP reseeding and no free repair. Confirm behavior for fixed
+      damage and multi-pellet weapons. Compare condition against the native
+      clamp after restoring durability-affecting enchantments.
+
+8.1 DYNAMIC PRESSURE COMPATIBILITY
+---------------------------------
+
+ D01  Use an isolated profile. Record the original Pressure settings. Compare
+      NG+ alone, Pressure alone, then both together (Heavy, BossHealthMultiplier
+      and EliteMultiplier at 1). Restart between configurations. Use equivalent
+      encounters and record plugin versions, Harmony owners and hook order.
+      Use fresh or compatible saves when the NG+ plugin is absent.
+ D02  Compare density 0 and 5. Verify packBudget captured by Pressure is
+      unchanged for equivalent generation inputs. Count native population and
+      marked reinforcements separately after spawn registration. Compare
+      elite ranks 0 and 3. Only native mutation batches receive NG+ adjustment.
+      Pressure spawns retain their own mutation selection and receive normal
+      hostile combat scaling once. Clear a room with reinforcements active:
+      no stuck exit, extra progression event or duplicate damage adjustment.
+ D03  Record a comparable boss's native max HP H. Test Pressure factors 1 and
+      1.5 crossed with NG+ boss health ranks 0 and 4. Expected max HP:
+                   NG+ rank 0    NG+ rank 4
+      Pressure 1       H             2H
+      Pressure 1.5     1.5H          3H
+      Apply changes on a fresh level. Confirm the stacking warning, separate
+      source IDs, correct HP fraction and health bar. Check phases, Emperor
+      segments, respawn and regular enemy health rank 5. No extra multiplier.
+ D04  Confirm Pressure logs numeric rank 6/7 when its gear recording is active.
+      Verify a player hit is reported once and actual HP loss matches NG+
+      damage after normal defenses. Restore the original Pressure settings,
+      restart, then check NG+ without Pressure for missing dependency errors.
+
+9. REPORT AND CLEAN UP
+----------------------
+
+Record each case as PASS, FAIL, BLOCKED or NOT RUN:
+  Case ID / build and mod versions / slot generation / tier and ranks /
+  source (native, simulation, fixture) / expected / observed / evidence / issue.
+
+Keep native trigger results separate from simulated passes. Block release on
+unverified mandatory routes, save loss, cross-slot leakage, missing required
+hooks, incorrect tier transitions, unsafe rank persistence or locked input.
+Archive logs and exports before closing. Turn developer mode and verbose logging
+off, restore the original mod configuration and matched backups with the game
+closed, then confirm normal startup, correct slot state and no debug hotkey.
