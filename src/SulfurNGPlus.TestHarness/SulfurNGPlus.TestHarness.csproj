@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SulfurNGPlus.TestHarness</AssemblyName>
+    <RootNamespace>SulfurNGPlus.TestHarness</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedDir)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="Unity.InputSystem" HintPath="$(ManagedDir)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="PerfectRandom.Sulfur.Core" HintPath="$(ManagedDir)\PerfectRandom.Sulfur.Core.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(ManagedDir)\Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="ValidateSulfurInstallation" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)\PerfectRandom.Sulfur.Core.dll') Or !Exists('$(BepInExCore)\BepInEx.dll')"
+           Text="SULFUR with BepInEx 5 required. Pass -p:SulfurDir=... pointing to the folder containing Sulfur.exe." />
+  </Target>
+</Project>

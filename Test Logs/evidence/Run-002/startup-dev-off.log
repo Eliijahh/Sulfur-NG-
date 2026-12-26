@@ -1,0 +1,100 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - Sulfur (25/12/2026 20:09:36)
+[Info   :   BepInEx] Running under Unity v6000.3.22.1864302
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] 1 patcher plugin loaded
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 8 plugins to load
+[Info   :   BepInEx] Loading [SULFUR NPC Framework 0.7.4]
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK chillvibes.framework.chill name=Chill
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK chillvibes.framework.frost name=Frost
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK sulfur.ngplus.penitent name=The Penitent
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK chillvibes.framework.rook name=Rook
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_OIL_NAMES bound 90 named pairs
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_MIX_TOOLTIP_READY PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL standalone oil provider registered.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_READY 4 packs; F7 editor for placement, removal and adjustments.
+[Info   :   BepInEx] Loading [RarityColors 1.0.0]
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_MIX_TOOLTIP_READY PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription
+[Info   :RarityColors] [RarityColors] Loaded. Rarity label injection active.
+[Info   :   BepInEx] Loading [SULFUR Mod Options 0.3.8]
+[Info   :   BepInEx] Loading [Dynamic Pressure 2.1.0]
+[Info   :Dynamic Pressure] Patched NextLevelTrigger.MakeTransition
+[Info   :Dynamic Pressure] Patched GameManager.CompleteLevel
+[Info   :Dynamic Pressure] Patched GameManager.GoToLevel x1
+[Info   :Dynamic Pressure] Patched GameManager.GoToChurchHub x1
+[Info   :Dynamic Pressure] Patched GameManager.GoToCarHub x1
+[Info   :Dynamic Pressure] Patched GameManager.GoToMainMenu x1
+[Info   :Dynamic Pressure] Patched GameManager.StartLevelRoutineGraph (level counter).
+[Info   :Dynamic Pressure] Patched AllDeadTrigger progression filtering.
+[Info   :Dynamic Pressure] Patched Unit.ReceiveDamage (player hits).
+[Info   :Dynamic Pressure] Patched Npc.Die (combat data).
+[Info   :Dynamic Pressure] Patched SpawnEnemiesNode.Execute (level budget).
+[Info   :Dynamic Pressure] Patched Unit.Spawn (boss health).
+[Info   :Dynamic Pressure] Loaded.
+[Info   :   BepInEx] Loading [Enemy Health Bars 0.2.0]
+[Info   :Enemy Health Bars] Enemy Health Bars 0.2.0 loaded.
+[Info   :   BepInEx] Loading [Enemy Health Bars - SULFUR Together Adapter 0.2.0]
+[Info   :Enemy Health Bars - SULFUR Together Adapter] SULFUR Together is not installed; team marks are off.
+[Info   :   BepInEx] Loading [SULFUR NG+ 0.9.0]
+[Info   :SULFUR NG+] [NG+] Phase 9: verification build (0.9.0). Gameplay features match Phase 8 with save-callback latch and compatibility checks.
+[Info   :SULFUR NG+] [NG+] Rules: 9 modifiers, 8 tiers, 40 maximum Sin.
+[Info   :SULFUR NG+] [NG+] chillvibes.sulfur.npcframework 0.7.4, instance=True
+[Info   :SULFUR NG+] [NG+] ryuka.sulfur.dynamicpressure 2.1.0, instance=True
+[Warning:  HarmonyX] AccessTools.Field: Could not find field for type PerfectRandom.Sulfur.Core.Pickup and name ItemSO
+[Info   :SULFUR NG+] [NG+] PerfectRandom.Sulfur.Core.dll: SHA-256 prefix 25B1AF485FB96C8F; entry points 4/4
+[Info   :SULFUR NG+] [NG+] PerfectRandom.Sulfur.Gameplay.dll: SHA-256 prefix E33C92D8820C911B; entry points 1/1
+[Info   :SULFUR NG+] [NG+] PerfectRandom.Sulfur.LevelGeneration.dll: SHA-256 prefix B63C966C4E617891; entry points 2/2
+[Info   :SULFUR NG+] [NG+] Startup probe: PASS
+[Info   :SULFUR NG+] [NG+] event=combat_hooks_ready source=native modifiers=9 healthSource=0x4E475048
+[Info   :SULFUR NG+] [NG+] event=coexist source=native mod=ryuka.sulfur.dynamicpressure bossHealth=multiplicative
+[Info   :SULFUR NG+] [NG+] event=rewards_hooks_ready source=native passive=4 itemDrop sulf rareLoot weaponXp
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_MIX_TOOLTIP_READY PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription
+[Info   :SULFUR NG+] [NG+] event=weapon_hooks_ready source=native binding=instance sidecar=hash-paired tiers=Standard,+1,+2,+3,+4
+[Info   :SULFUR NG+] [NG+] Profile hooks ready. Developer mode={panel != null}
+[Info   :SULFUR NG+] [NG+] Campaign hooks ready. Expedition effects=ready (combat=True, rewards=True, weapons=True).
+[Info   :   BepInEx] Loading [SULFUR NG+ / The Penitent 0.9.0]
+[Info   :SULFUR NG+ / The Penitent] [NG+] adapter_registered sulfur.ngplus.penance
+[Message:   BepInEx] Chainloader startup complete
+[Info   :Dynamic Pressure] Overlay language: en (game language code: not loaded yet) - 75 strings from C:\Program Files (x86)\Steam\steamapps\common\SULFUR\BepInEx\plugins\Pressure\lang
+[Info   :Dynamic Pressure] Overlay language: en (game language code: en) - 75 strings from C:\Program Files (x86)\Steam\steamapps\common\SULFUR\BepInEx\plugins\Pressure\lang
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHURCH Christmas
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_MODEL loaded chillvibes.framework.chill head=True
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_VOICE chillvibes.framework.chill clips=4
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_COLLISION chillvibes.framework.chill donor=CapsuleCollider donorLayer=8 donorBounds=(1.10, 1.62, 1.10) radius=0.360 aboveFloor=0.240
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PLACED chillvibes.framework.chill layout=christmas x=-11.1699982 y=7.374999 z=-30.19 height=2.1 source=world
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_ICON loaded sulfur.ngplus.penitent
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_COLLISION sulfur.ngplus.penitent donor=CapsuleCollider donorLayer=8 donorBounds=(1.10, 1.62, 1.10) radius=0.360 aboveFloor=0.240
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PLACED sulfur.ngplus.penitent layout=christmas x=-9.119999 y=7.374999 z=-30.19 height=1.95 source=world
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :RarityColors] [RarityColors] '95215215215' → rarity label 'Common' (#9DC0C7)
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG graph prepared: nodes=3 tasks=0 parameters=0
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG binding speaker to vanilla UI.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG starting NodeCanvas graph.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG native NodeCanvas graph started.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG finished; route=None
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_SHOP prepared chillvibes.framework.chill, stock=11
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG graph prepared: nodes=17 tasks=0 parameters=0
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG binding speaker to vanilla UI.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG starting NodeCanvas graph.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG native NodeCanvas graph started.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_DIALOG finished; route=Shop
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_SHOP opened ChillVibes_NpcFramework_Shop_chillvibes.framework.chill
+[Info   :RarityColors] [RarityColors] 'Coffee' → rarity label 'Rare' (#00FFE4)
+[Info   :RarityColors] [RarityColors] 'Coffee' → rarity label 'Rare' (#00FFE4)
+[Info   :RarityColors] [RarityColors] 'Coffee' → rarity label 'Rare' (#00FFE4)
+[Info   :RarityColors] [RarityColors] 'Coffee' → rarity label 'Rare' (#00FFE4)
+[Info   :RarityColors] [RarityColors] 'Mulled Wine' → rarity label 'Common' (#9DC0C7)

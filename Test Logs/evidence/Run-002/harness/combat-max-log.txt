@@ -1,0 +1,141 @@
+[Message:   BepInEx] BepInEx 5.4.23.5 - Sulfur (25/12/2026 20:09:36)
+[Info   :   BepInEx] Running under Unity v6000.3.22.1864302
+[Info   :   BepInEx] CLR runtime version: 4.0.30319.42000
+[Info   :   BepInEx] Supports SRE: True
+[Info   :   BepInEx] System platform: Bits64, Windows
+[Message:   BepInEx] Preloader started
+[Info   :   BepInEx] Loaded 1 patcher method from [BepInEx.Preloader 5.4.23.5]
+[Info   :   BepInEx] 1 patcher plugin loaded
+[Info   :   BepInEx] Patching [UnityEngine.CoreModule] with [BepInEx.Chainloader]
+[Message:   BepInEx] Preloader finished
+[Message:   BepInEx] Chainloader ready
+[Message:   BepInEx] Chainloader started
+[Info   :   BepInEx] 9 plugins to load
+[Info   :   BepInEx] Loading [SULFUR NPC Framework 0.7.4]
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK chillvibes.framework.chill name=Chill
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK chillvibes.framework.frost name=Frost
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK sulfur.ngplus.penitent name=The Penitent
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PACK chillvibes.framework.rook name=Rook
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_OIL_NAMES bound 90 named pairs
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_MIX_TOOLTIP_READY PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL standalone oil provider registered.
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_READY 4 packs; F7 editor for placement, removal and adjustments.
+[Info   :   BepInEx] Loading [RarityColors 1.0.0]
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_MIX_TOOLTIP_READY PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription
+[Info   :RarityColors] [RarityColors] Loaded. Rarity label injection active.
+[Info   :   BepInEx] Loading [SULFUR Mod Options 0.3.8]
+[Info   :   BepInEx] Loading [Dynamic Pressure 2.1.0]
+[Info   :Dynamic Pressure] Patched NextLevelTrigger.MakeTransition
+[Info   :Dynamic Pressure] Patched GameManager.CompleteLevel
+[Info   :Dynamic Pressure] Patched GameManager.GoToLevel x1
+[Info   :Dynamic Pressure] Patched GameManager.GoToChurchHub x1
+[Info   :Dynamic Pressure] Patched GameManager.GoToCarHub x1
+[Info   :Dynamic Pressure] Patched GameManager.GoToMainMenu x1
+[Info   :Dynamic Pressure] Patched GameManager.StartLevelRoutineGraph (level counter).
+[Info   :Dynamic Pressure] Patched AllDeadTrigger progression filtering.
+[Info   :Dynamic Pressure] Patched Unit.ReceiveDamage (player hits).
+[Info   :Dynamic Pressure] Patched Npc.Die (combat data).
+[Info   :Dynamic Pressure] Patched SpawnEnemiesNode.Execute (level budget).
+[Info   :Dynamic Pressure] Patched Unit.Spawn (boss health).
+[Info   :Dynamic Pressure] Loaded.
+[Info   :   BepInEx] Loading [Enemy Health Bars 0.2.0]
+[Info   :Enemy Health Bars] Enemy Health Bars 0.2.0 loaded.
+[Info   :   BepInEx] Loading [Enemy Health Bars - SULFUR Together Adapter 0.2.0]
+[Info   :Enemy Health Bars - SULFUR Together Adapter] SULFUR Together is not installed; team marks are off.
+[Info   :   BepInEx] Loading [SULFUR NG+ 0.9.0]
+[Info   :SULFUR NG+] [NG+] Phase 9: verification build (0.9.0). Gameplay features match Phase 8 with save-callback latch and compatibility checks.
+[Info   :SULFUR NG+] [NG+] Rules: 9 modifiers, 8 tiers, 40 maximum Sin.
+[Info   :SULFUR NG+] [NG+] chillvibes.sulfur.npcframework 0.7.4, instance=True
+[Info   :SULFUR NG+] [NG+] ryuka.sulfur.dynamicpressure 2.1.0, instance=True
+[Info   :SULFUR NG+] [NG+] PerfectRandom.Sulfur.Core.dll: SHA-256 prefix 25B1AF485FB96C8F; entry points 4/4
+[Info   :SULFUR NG+] [NG+] PerfectRandom.Sulfur.Gameplay.dll: SHA-256 prefix E33C92D8820C911B; entry points 1/1
+[Info   :SULFUR NG+] [NG+] PerfectRandom.Sulfur.LevelGeneration.dll: SHA-256 prefix B63C966C4E617891; entry points 2/2
+[Info   :SULFUR NG+] [NG+] Startup probe: PASS
+[Info   :SULFUR NG+] [NG+] event=combat_hooks_ready source=native modifiers=9 healthSource=0x4E475048
+[Info   :SULFUR NG+] [NG+] event=coexist source=native mod=ryuka.sulfur.dynamicpressure bossHealth=multiplicative
+[Info   :SULFUR NG+] [NG+] event=rewards_hooks_ready source=native passive=4 itemDrop sulf rareLoot weaponXp
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHILL FEMME_SOULE_MIX_TOOLTIP_READY PerfectRandom.Sulfur.Core.UI.ItemDescription.ItemDescription
+[Info   :SULFUR NG+] [NG+] event=weapon_hooks_ready source=native binding=instance sidecar=hash-paired tiers=Standard,+1,+2,+3,+4
+[Info   :SULFUR NG+] [NG+] Profile hooks ready. Developer mode=True
+[Info   :SULFUR NG+] [NG+] Campaign hooks ready. Expedition effects=ready (combat=True, rewards=True, weapons=True).
+[Info   :   BepInEx] Loading [SULFUR NG+ / The Penitent 0.9.0]
+[Info   :SULFUR NG+ / The Penitent] [NG+] adapter_registered sulfur.ngplus.penance
+[Info   :   BepInEx] Loading [SULFUR NG+ Test Harness 0.9.0]
+[Info   :SULFUR NG+ Test Harness] [HARNESS] starting scenario=combat
+[Info   :SULFUR NG+ Test Harness] [HARNESS] awake
+[Info   :SULFUR NG+ Test Harness] [HARNESS] waiting for main menu
+[Message:   BepInEx] Chainloader startup complete
+[Info   :Dynamic Pressure] Overlay language: en (game language code: not loaded yet) - 75 strings from C:\Program Files (x86)\Steam\steamapps\common\SULFUR\BepInEx\plugins\Pressure\lang
+[Info   :Dynamic Pressure] Overlay language: en (game language code: en) - 75 strings from C:\Program Files (x86)\Steam\steamapps\common\SULFUR\BepInEx\plugins\Pressure\lang
+[Info   :SULFUR NG+ Test Harness] [HARNESS] launching disposable slot 3
+[Info   :SULFUR NG+] [NG+] seq=1 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=bind source=native
+[Info   :SULFUR NG+] [NG+] seq=2 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=completion_evidence source=native progress=0.0833333358 endlessCheckpoint=False
+[Info   :SULFUR NG+] [NG+] seq=3 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=go source=native raw=ChurchHub stage=0 mode=Menu
+[Info   :SULFUR NG+] [NG+] seq=4 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=5 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=environment source=native raw=Onboarding area=none
+[Info   :SULFUR NG+] [NG+] seq=6 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=7 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=True bindings=0
+[Info   :SULFUR NG+] [NG+] seq=8 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=9 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=10 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=11 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=12 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHURCH Christmas
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_MODEL loaded chillvibes.framework.chill head=True
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_VOICE chillvibes.framework.chill clips=4
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_COLLISION chillvibes.framework.chill donor=CapsuleCollider donorLayer=8 donorBounds=(1.10, 1.62, 1.10) radius=0.360 aboveFloor=0.240
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PLACED chillvibes.framework.chill layout=christmas x=-11.1699982 y=7.374999 z=-30.19 height=2.1 source=world
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_ICON loaded sulfur.ngplus.penitent
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_COLLISION sulfur.ngplus.penitent donor=CapsuleCollider donorLayer=8 donorBounds=(1.10, 1.62, 1.10) radius=0.360 aboveFloor=0.240
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PLACED sulfur.ngplus.penitent layout=christmas x=-9.119999 y=7.374999 z=-30.19 height=1.95 source=world
+[Info   :SULFUR NG+] [NG+] seq=13 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=environment source=native raw=ChurchHub area=none
+[Info   :SULFUR NG+ Test Harness] [HARNESS] ChurchHub running
+[Info   :SULFUR NG+ Test Harness] [HARNESS] probe
+[Info   :SULFUR NG+] [NG+] seq=14 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=arm source=fixture
+[Info   :SULFUR NG+ Test Harness] [HARNESS] armed fixture slot=3
+[Info   :SULFUR NG+] [NG+] seq=15 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=commit source=fixture action=Ranks result=OK revision=20 tier=8 sin=40 cap=40 clears=0
+[Info   :SULFUR NG+ Test Harness] [HARNESS] fixture ranks set
+[Info   :SULFUR NG+ Test Harness] [HARNESS] fixture ready tier=8 ranks=5,5,3,3,5,3,5,4,4
+[Info   :SULFUR NG+ Test Harness] [HARNESS] going to Act_01_Caves
+[Info   :SULFUR NG+] [NG+] seq=16 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=go source=native raw=Act_01_Caves stage=0 mode=Normal
+[Info   :SULFUR NG+] [NG+] seq=17 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=19 test=True ng=8 activeSin=0/40 event=departure source=native attempt=0d6a031959e34597947313072f4bfe61 raw=Act_01_Caves stage=0 snapshotSin=40/40
+[Info   :SULFUR NG+] [NG+] seq=18 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=19 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=20 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=transition source=native attempt=0d6a031959e34597947313072f4bfe61 raw=Act_01_Caves stage=0
+[Info   :SULFUR NG+] [NG+] seq=21 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=22 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=23 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=elite_batch source=native raw=Act_01_Caves candidates=4 base=0.1 adjusted=0.4 target=1 ready=4 rank=3 skipPrevent=0 skipEmpty=0 skipNoChoice=0
+[Info   :SULFUR NG+] [NG+] seq=24 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=elite_unit source=native instance=-244922 before=0 after=1 changed=True
+[Info   :SULFUR NG+] [NG+] seq=25 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=elite_unit source=native instance=-245394 before=0 after=0 changed=False
+[Info   :SULFUR NG+] [NG+] seq=26 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=elite_unit source=native instance=-245530 before=0 after=0 changed=False
+[Info   :SULFUR NG+] [NG+] seq=27 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=elite_unit source=native instance=-245766 before=0 after=0 changed=False
+[Info   :SULFUR NG+] [NG+] seq=28 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=elite_result source=native raw=Act_01_Caves candidates=4 base=0.1 adjusted=0.4 target=1 changed=1
+[Info   :SULFUR NG+] [NG+] seq=29 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=30 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=31 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=commit source=native result=OK revision=21 tier=8 sin=40 cap=40 clears=0
+[Info   :SULFUR NG+] [NG+] seq=32 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=20 test=True ng=8 activeSin=40/40 event=checkpoint source=native attempt=0d6a031959e34597947313072f4bfe61 raw=Act_01_Caves stage=0
+[Info   :SULFUR NG+] [NG+] seq=33 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=21 test=True ng=8 activeSin=40/40 event=environment source=native raw=Act_01_Caves area=Caves
+[Info   :SULFUR NG+ Test Harness] [HARNESS] Act_01_Caves running
+[Info   :SULFUR NG+ Test Harness] [HARNESS] returning to ChurchHub
+[Info   :SULFUR NG+] [NG+] seq=34 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=21 test=True ng=8 activeSin=40/40 event=go source=native raw=ChurchHub stage=0 mode=Normal
+[Info   :SULFUR NG+] [NG+] seq=35 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=21 test=True ng=8 activeSin=40/40 event=end source=native attempt=0d6a031959e34597947313072f4bfe61 reason=return
+[Info   :SULFUR NG+] [NG+] seq=36 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=21 test=True ng=8 activeSin=40/40 event=commit source=native result=OK revision=22 tier=8 sin=40 cap=40 clears=0
+[Info   :SULFUR NG+] [NG+] seq=37 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=38 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=39 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=40 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=True bindings=0
+[Info   :SULFUR NG+] [NG+] seq=41 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=42 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=43 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=44 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=45 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=sidecar_write source=native slot=3 backup=False bindings=0
+[Info   :SULFUR NG+] [NG+] seq=46 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=22 test=True ng=8 activeSin=40/40 event=environment source=native raw=ChurchHub area=none
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_CHURCH Christmas
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_MODEL loaded chillvibes.framework.chill head=True
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_VOICE chillvibes.framework.chill clips=4
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_COLLISION chillvibes.framework.chill donor=CapsuleCollider donorLayer=8 donorBounds=(1.10, 1.62, 1.10) radius=0.360 aboveFloor=0.240
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PLACED chillvibes.framework.chill layout=christmas x=-11.1699982 y=7.374999 z=-30.19 height=2.1 source=world
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_COLLISION sulfur.ngplus.penitent donor=CapsuleCollider donorLayer=8 donorBounds=(1.10, 1.62, 1.10) radius=0.360 aboveFloor=0.240
+[Info   :SULFUR NPC Framework] NPC_FRAMEWORK_PLACED sulfur.ngplus.penitent layout=christmas x=-9.119999 y=7.374999 z=-30.19 height=1.95 source=world
+[Info   :SULFUR NG+ Test Harness] [HARNESS] ChurchHub restored
+[Info   :SULFUR NG+ Test Harness] [HARNESS] quitting

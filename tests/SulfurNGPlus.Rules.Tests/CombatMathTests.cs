@@ -91,6 +91,25 @@ public sealed class CombatMathTests
     }
 
     [Fact]
+    public void A09QuotaFixturesMatchNativeFloatTruncation()
+    {
+        for (int rank = 0; rank <= 3; rank++)
+        {
+            var ranks = new int[9];
+            ranks[(int)Modifier.EliteChance] = rank;
+            var s = new SinSelection(8, ranks);
+            Assert.Equal(new[] { 5, 7, 9, 11 }[rank], CombatMath.EliteQuota(20, 0.25f, s));
+            Assert.Equal(0, CombatMath.EliteQuota(1, 0.25f, s));
+        }
+        Assert.Equal(0, CombatMath.EliteQuota(0, 0.25f, SinSelection.Empty(8)));
+        Assert.Equal(1, CombatMath.EliteQuota(1, 0.95f, new SinSelection(8, new[] { 0, 0, 0, 0, 0, 3, 0, 0, 0 })));
+        Assert.Equal(20, CombatMath.EliteQuota(20, 0.95f, new SinSelection(8, new[] { 0, 0, 0, 0, 0, 3, 0, 0, 0 })));
+        Assert.Equal(1, CombatMath.EliteQuota(3, 0.5f, SinSelection.Empty(8))); // truncates 1.5, does not round
+        foreach (var route in new[] { "EndlessMode", "ChallengeEnvironments", "DebugChapter", "ChurchHub", "Onboarding", "Unknown", "Act_02_Bridge" })
+            Assert.Null(Campaign.Resolve(route));
+    }
+
+    [Fact]
     public void ZeroRankReturnsSameValues()
     {
         var s = SinSelection.Empty(8);

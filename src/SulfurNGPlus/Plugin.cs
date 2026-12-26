@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace SulfurNGPlus;
 
-[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.8.0")]
+[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.9.0")]
 [BepInProcess("Sulfur.exe")]
 [BepInDependency(NpcFramework, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency(Pressure, BepInDependency.DependencyFlags.SoftDependency)]
@@ -63,7 +63,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void Awake()
     {
-        Logger.LogInfo("[NG+] Phase 8: weapon enhancement, identity, extended ranks and sidecar persistence.");
+        Logger.LogInfo("[NG+] Phase 9: verification build (0.9.0). Gameplay features match Phase 8 with save-callback latch and compatibility checks.");
         Logger.LogInfo($"[NG+] Rules: {SinSelection.Definitions.Count} modifiers, " +
             $"{SinSelection.MaxTier} tiers, {SinSelection.MaxSin} maximum Sin.");
         ReportPlugin(NpcFramework);
@@ -113,7 +113,7 @@ public sealed partial class Plugin : BaseUnityPlugin
                         prefix: Callback(nameof(CancelInput)));
             }
             ready = true;
-            Logger.LogInfo("[NG+] Profile hooks ready. Developer mode={panel != null}");
+            Logger.LogInfo($"[NG+] Profile hooks ready. Developer mode={panel != null}");
             Logger.LogInfo($"[NG+] Campaign hooks ready. Expedition effects={(ExpeditionHooksReady ? "ready" : "unavailable")} " +
                 $"(combat={CombatRuntime.Installed}, rewards={RewardsRuntime.Installed}, weapons={WeaponRuntime.Installed}).");
         }

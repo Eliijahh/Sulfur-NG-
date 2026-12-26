@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+    <Reference Include="Mono.Cecil" HintPath="$(BepInExCore)\Mono.Cecil.dll" />
+    <Compile Include="..\..\src\SulfurNGPlus\GameProbe.cs" Link="GameProbe.cs" />
+    <ProjectReference Include="..\..\src\SulfurNGPlus\SulfurNGPlus.csproj" ReferenceOutputAssembly="false" />
+    <AssemblyMetadata Include="SulfurDir" Value="$(SulfurDir)" />
+    <AssemblyMetadata Include="RepoRoot" Value="$(MSBuildThisFileDirectory)..\..\" />
+    <AssemblyMetadata Include="PluginDll" Value="$(MSBuildThisFileDirectory)..\..\src\SulfurNGPlus.Npc\bin\$(Configuration)\net472\SulfurNGPlus.dll" />
+    <AssemblyMetadata Include="PackDir" Value="$(MSBuildThisFileDirectory)..\..\content\Penitent" />
+  </ItemGroup>
+</Project>

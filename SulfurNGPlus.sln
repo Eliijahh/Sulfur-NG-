@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SulfurNGPlus.Rules.Tests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SulfurNGPlus.Npc", "src\SulfurNGPlus.Npc\SulfurNGPlus.Npc.csproj", "{2FF154AA-57E3-4930-934D-F680D20C2B80}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SulfurNGPlus.Compatibility.Tests", "tests\SulfurNGPlus.Compatibility.Tests\SulfurNGPlus.Compatibility.Tests.csproj", "{A611C9C7-4942-468E-9109-B0B145B51874}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -73,6 +75,18 @@ Global
 		{2FF154AA-57E3-4930-934D-F680D20C2B80}.Release|x64.Build.0 = Release|Any CPU
 		{2FF154AA-57E3-4930-934D-F680D20C2B80}.Release|x86.ActiveCfg = Release|Any CPU
 		{2FF154AA-57E3-4930-934D-F680D20C2B80}.Release|x86.Build.0 = Release|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Debug|x64.Build.0 = Debug|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Debug|x86.Build.0 = Debug|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Release|x64.ActiveCfg = Release|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Release|x64.Build.0 = Release|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Release|x86.ActiveCfg = Release|Any CPU
+		{A611C9C7-4942-468E-9109-B0B145B51874}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -82,5 +96,6 @@ Global
 		{ADB9605F-6789-4B53-B5A3-A4706FDD0F19} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{A21EC0EE-877C-455E-B029-859EC8B1E2BC} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{2FF154AA-57E3-4930-934D-F680D20C2B80} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{A611C9C7-4942-468E-9109-B0B145B51874} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

@@ -1,13 +1,20 @@
 SULFUR NG+ — TESTING GUIDE
 ==========================
 
-Status: Phase 8 adds weapon enhancement tiers, per-instance identity, extended
-ranks and paired sidecar persistence. Combat, reward and weapon behavior has
-only offline verification so far. The Book allows normal positive-Sin
-configuration only when all three hook groups are ready; the F6 TEST banner
-remains an optional disposable-save marker.
+Status: Phase 9 verification build 0.9.0. Automated rules/compatibility
+suites pass. Run-002 live results are recorded in
+Test Logs/Run-002-2026-12-26.md; remaining live cases are still NOT RUN.
+Every run uses a new file under Test Logs/; Run-001 is the offline baseline.
 
-PHASE 8 BUILD AND SMOKE CHECK (no save required)
+Test-only API harness: tests/Harness.ps1 builds and installs
+src/SulfurNGPlus.TestHarness into BepInEx\plugins\SulfurNGPlus.Harness. It
+does not run without BepInEx\config\SulfurNGPlus\harness\command.txt and is
+never included in artifacts or release installs. Remove that folder before
+release testing. It auto-loads disposable slot 3, applies fixtures, drives
+native APIs/hooks and writes harness\result.json. Supported scenarios:
+probe and combat (tier/ranks arguments).
+
+PHASE 9 BUILD AND SMOKE CHECK (no save required)
 ------------------------------------------------
 
 From Windows PowerShell in the project root:
@@ -16,21 +23,21 @@ From Windows PowerShell in the project root:
 
 This uses the local SDK at %LOCALAPPDATA%\SulfurNGPlus\dotnet if available,
 otherwise dotnet on PATH. Override the Steam location with -SulfurDir "path".
-Expect 267 passing tests, BepInEx discovery of core 0.8.0 and NPC adapter
-0.8.0, matching hard dependencies, the real NPC Framework manifest reader
-accepting the Penitent pack and its two transparent PNGs, 4/4 Core, 1/1
-Gameplay and 2/2 LevelGeneration entry points, and rejection of missing game
-assemblies. Check 7 profile/input, 8 campaign, 5 combat, 5 reward and 16
-weapon hook signatures, 8 IL sequences, the density/loot transpiler fixtures
-and the weapon label fields. The output is staged under
-artifacts\BepInEx\plugins\SulfurNGPlus and
+Expect 280 passing tests (275 rules + 5 compatibility), BepInEx discovery of
+core 0.9.0 and NPC adapter 0.9.0, matching hard dependencies, the real NPC
+Framework manifest reader accepting the Penitent pack and its two transparent
+PNGs, 4/4 Core, 1/1 Gameplay and 2/2 LevelGeneration entry points, and
+rejection of missing game assemblies. Check 7 profile/input, 8 campaign, 5
+combat, 5 reward and 16 weapon hook signatures, 8 IL sequences, the
+density/loot transpiler fixtures and the weapon label fields. The output is
+staged under artifacts\BepInEx\plugins\SulfurNGPlus and
 artifacts\BepInEx\plugins\NpcFramework\Characters\Penitent.
 
 To install a verified build with SULFUR closed, run .\build.ps1 -Install.
 Launch normally, stop at the title screen and open BepInEx\LogOutput.log.
-Check for "Phase 8: weapon enhancement, identity, extended ranks and sidecar
-persistence", "Profile hooks ready", "Campaign hooks ready. Expedition
-effects=ready (combat=True, rewards=True, weapons=True).",
+Check for "Phase 9: verification build (0.9.0)", "Profile hooks ready",
+"Campaign hooks ready. Expedition effects=ready (combat=True, rewards=True,
+weapons=True).",
 "combat_hooks_ready source=native modifiers=9",
 "rewards_hooks_ready source=native passive=4 itemDrop sulf rareLoot weaponXp",
 "weapon_hooks_ready source=native binding=instance sidecar=hash-paired",
@@ -115,6 +122,11 @@ exists. Mark unavailable prerequisites BLOCKED, never PASS.
    Never operate the debug panel and NPC menu simultaneously.
 7. Use Export diagnostics before switching saves or exiting. Collect the JSON
    under BepInEx/config/SulfurNGPlus/diagnostics/ and the matching log.
+8. Record each executed result in the current Test Logs/Run-NNN-<date>.md.
+   Never overwrite an earlier run's log; start the next numbered file.
+   Functional live scenarios may instead be driven by tests/Harness.ps1
+   (see the note at the top); the harness must be removed from the game's
+   plugin folder before release/cleanup checks.
 
 2. AUTOMATED CHECKS
 -------------------
@@ -123,24 +135,26 @@ From PowerShell in the project root, run only the rules suite without Unity:
 
    & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" test tests/SulfurNGPlus.Rules.Tests -c Release --logger trx
 
-Phase 8 covers A01-A03, profile storage and failed replacement in A04, numeric
-weapon rules in A05, native quota arithmetic in A09, 11 Church panel model
-tests, CombatMath/RewardMath cases, transpiler fixtures, and new enhancement
-tests for display names/suffixes, extended rank XP thresholds, and sidecar
-write/read/validation/archive. Offline smoke checks cover all hook
-signatures, the density/loot IL matches, weapon label fields and native backup
-quota. Offline tests do not exercise live Harmony binding, callbacks, native
-save generations, the NPC Framework handoff, combat/reward/weapon runtime,
-sidecar hash pairing or Unity rendering and input.
+Phase 9 runs two offline suites: 275 rules tests and 5 compatibility tests.
+Rules cover A01-A05, A08 and A09 plus prior regression, UI and store cases;
+compatibility checks cover A06/A07 against the installed game, framework and
+compiled plugin. Offline smoke additionally checks all hook signatures, the
+density/loot IL matches, weapon label fields and native backup quota. Offline
+tests do not exercise live Harmony binding, callbacks, native save generations,
+the NPC Framework handoff, combat/reward/weapon runtime, sidecar hash pairing
+or Unity rendering and input. Record outcomes in a new Test Logs/Run-NNN file.
 
-For the full suite once the compatibility project exists and SDK is on PATH:
+For the full suite from the project root (0.9.0 has both projects):
 
    $game = 'C:\Program Files (x86)\Steam\steamapps\common\SULFUR'
-   dotnet test tests/SulfurNGPlus.Rules.Tests --logger trx
-   dotnet build SulfurNGPlus.sln -c Release -p:SulfurDir="$game"
-   dotnet test tests/SulfurNGPlus.Compatibility.Tests -p:SulfurDir="$game" --logger trx
+   & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" build SulfurNGPlus.sln -c Release -p:SulfurDir="$game"
+   & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" test tests/SulfurNGPlus.Rules.Tests -c Release --no-build --logger trx
+   & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" test tests/SulfurNGPlus.Compatibility.Tests -c Release --no-build --logger trx
 
-Save TRX reports. Require all applicable cases to run. Check any skipped cases.
+Save TRX reports under artifacts/TestResults. Require all applicable cases to
+run. Check skipped cases. The compatibility project checks A06/A07 against
+the installed game and framework; the rules project carries A01-A05, A08 and
+A09 fixtures plus all prior regression tests.
 The automated suites must cover:
 
  A01  All nine rank minima/maxima, negative and oversized ranks, unsupported
@@ -519,7 +533,9 @@ and `sidecar_reject` events.
 9. REPORT AND CLEAN UP
 ----------------------
 
-Record each case as PASS, FAIL, BLOCKED or NOT RUN:
+Record each case as PASS, FAIL, BLOCKED or NOT RUN in the current numbered
+Test Logs/Run-NNN-<date>.md file (the template is in the table below, and
+Test Logs/Run-001-2026-12-26.md / Run-002-2026-12-26.md are examples):
   Case ID / build and mod versions / slot generation / tier and ranks /
   source (native, simulation, fixture) / expected / observed / evidence / issue.
 

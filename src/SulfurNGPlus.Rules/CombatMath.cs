@@ -49,4 +49,12 @@ public static class CombatMath
         if (rank == 0) return original;
         return Math.Min(1f, original + 0.10f * rank);
     }
+
+    // Mirrors the native (int)(candidateCount * chance) truncation applied
+    // after the prefix has adjusted the float chance.
+    public static int EliteQuota(int candidateCount, float originalChance, SinSelection selection)
+    {
+        if (candidateCount <= 0 || float.IsNaN(originalChance)) return 0;
+        return (int)(candidateCount * AdjustEliteChance(originalChance, selection));
+    }
 }

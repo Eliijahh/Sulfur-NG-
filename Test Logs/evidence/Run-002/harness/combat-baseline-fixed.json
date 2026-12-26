@@ -1,0 +1,577 @@
+{
+  "scenario": "combat",
+  "startedUtc": "2026-12-26T18:25:52.1784783Z",
+  "steps": [
+    {
+      "t": "18:25:52.178",
+      "step": "awake"
+    },
+    {
+      "t": "18:25:52.208",
+      "step": "waiting for main menu"
+    },
+    {
+      "t": "18:26:08.507",
+      "step": "launching disposable slot 3"
+    },
+    {
+      "t": "18:26:19.714",
+      "step": "ChurchHub running"
+    },
+    {
+      "t": "18:26:22.731",
+      "step": "probe"
+    },
+    {
+      "t": "18:26:22.830",
+      "step": "armed fixture slot=3"
+    },
+    {
+      "t": "18:26:23.851",
+      "step": "fixture ranks set"
+    },
+    {
+      "t": "18:26:24.178",
+      "step": "fixture ready tier=8 ranks=0,0,0,0,0,0,0,0,0"
+    },
+    {
+      "t": "18:26:24.189",
+      "step": "going to Act_01_Caves"
+    },
+    {
+      "t": "18:26:28.910",
+      "step": "Act_01_Caves running"
+    },
+    {
+      "t": "18:26:37.138",
+      "step": "returning to ChurchHub"
+    },
+    {
+      "t": "18:26:42.779",
+      "step": "ChurchHub restored"
+    },
+    {
+      "t": "18:26:42.799",
+      "step": "quitting"
+    }
+  ],
+  "slot": 3,
+  "probe": {
+    "gameState": "Running",
+    "environment": "ChurchHub",
+    "levelIndex": 0,
+    "isPlayerAtChurch": true,
+    "playerPosition": "(-8.18, 10.36, -9.73)",
+    "units": 8,
+    "npcs": 7,
+    "aliveNpcs": 7,
+    "pluginFound": true,
+    "panelFound": true,
+    "visitFound": true,
+    "profile": {
+      "slot": 3,
+      "revision": 16,
+      "testModified": true,
+      "tier": 8,
+      "generation": "3af0d551-4e51-40ce-bdba-d673f839204f"
+    },
+    "devTools": true,
+    "itemDatabaseCount": 1116,
+    "unitDatabaseCount": 157
+  },
+  "setup": {
+    "tier": 8,
+    "ranks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "sin": 0
+  },
+  "fixture": {
+    "profile": {
+      "found": true,
+      "slot": 3,
+      "revision": 17,
+      "testModified": true,
+      "tier": 8,
+      "sin": 0,
+      "cap": 40,
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generation": "3af0d551-4e51-40ce-bdba-d673f839204f"
+    }
+  },
+  "environment": {
+    "id": "Act_01_Caves",
+    "levelIndex": 0,
+    "gameState": "Running",
+    "units": 7,
+    "aliveNpcs": 6,
+    "playerPosition": "(0.67, -10.25, 5.34)"
+  },
+  "afterLoad": {
+    "CombatRuntime": {
+      "installed": true,
+      "healthSourceId": "0x4E475048",
+      "supported": {
+        "EnemyDamage": true,
+        "EnemyHealth": true,
+        "MovementSpeed": true,
+        "AttackSpeed": true,
+        "Density": true,
+        "EliteChance": true,
+        "ReducedHealing": true,
+        "BossDamage": true,
+        "BossHealth": true
+      },
+      "activeSnapshotSin": 0,
+      "activeBossHealthFactor": 1.0,
+      "pressure": {
+        "registered": true,
+        "effectiveBossHealthFactor": 1.0,
+        "stacked": false,
+        "combinedBossHealthFactor": 1.0
+      },
+      "elite": {
+        "batches": 0,
+        "changedUnits": 0,
+        "unsupported": 0,
+        "lastCandidates": 0,
+        "lastBaseChance": 0.0,
+        "lastAdjustedChance": 0.0
+      },
+      "samples": {},
+      "hookErrors": []
+    },
+    "RewardsRuntime": {
+      "installed": true,
+      "hooks": {
+        "itemDrops": true,
+        "sulf": true,
+        "rareLoot": true,
+        "weaponXp": true
+      },
+      "activeSnapshotSin": 0,
+      "factors": {
+        "itemDrop": 1.0,
+        "sulf": 1.0,
+        "rareLoot": 1.0,
+        "weaponXp": 1.0
+      },
+      "counters": {
+        "itemDropRolls": 0,
+        "extraItemDraws": 0,
+        "sulfAmountEvents": 0,
+        "sulfCoinsAdded": 0,
+        "rareSelectionsAdjusted": 0,
+        "weaponXpEvents": 0,
+        "weaponXpBonusAdded": 0.0
+      },
+      "samples": {},
+      "hookErrors": []
+    },
+    "WeaponRuntime": {
+      "installed": true,
+      "sidecar": "native-sha256-paired",
+      "profileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+      "rolls": 0,
+      "itemsRestoredFromSidecar": 0,
+      "sidecarWrites": 13,
+      "lastError": null,
+      "hookErrors": [],
+      "trackedPickups": "live",
+      "storageDirectory": "BepInEx/config/SulfurNGPlus/saves/weapons"
+    }
+  },
+  "probes": {
+    "playerFound": true,
+    "aliveNpcCount": 6,
+    "enemies": [
+      {
+        "name": "GoblinYoung",
+        "isBoss": false,
+        "maxHealth": 80.0,
+        "factionId": 11,
+        "hostileToPlayer": true
+      },
+      {
+        "name": "GoblinYoung",
+        "isBoss": false,
+        "maxHealth": 80.0,
+        "factionId": 11,
+        "hostileToPlayer": true
+      },
+      {
+        "name": "GoblinArcher",
+        "isBoss": false,
+        "maxHealth": 130.0,
+        "factionId": 11,
+        "hostileToPlayer": true
+      },
+      {
+        "name": "GoblinCivilian",
+        "isBoss": false,
+        "maxHealth": 100.0,
+        "factionId": 11,
+        "hostileToPlayer": true
+      },
+      {
+        "name": "GoblinSpearman",
+        "isBoss": false,
+        "maxHealth": 180.0,
+        "factionId": 11,
+        "hostileToPlayer": true
+      },
+      {
+        "name": "GoblinSpearman",
+        "isBoss": false,
+        "maxHealth": 180.0,
+        "factionId": 11,
+        "hostileToPlayer": true
+      }
+    ],
+    "enemyFound": true,
+    "enemyName": "GoblinYoung",
+    "enemyIsBoss": false,
+    "enemyMaxHealth": 80.0,
+    "playerMaxHealth": 100.0,
+    "reinvokeSpawn": {
+      "ok": true,
+      "before": 80.0,
+      "after": 80.0,
+      "snapshot": {
+        "CombatRuntime": {
+          "installed": true,
+          "healthSourceId": "0x4E475048",
+          "supported": {
+            "EnemyDamage": true,
+            "EnemyHealth": true,
+            "MovementSpeed": true,
+            "AttackSpeed": true,
+            "Density": true,
+            "EliteChance": true,
+            "ReducedHealing": true,
+            "BossDamage": true,
+            "BossHealth": true
+          },
+          "activeSnapshotSin": 0,
+          "activeBossHealthFactor": 1.0,
+          "pressure": {
+            "registered": true,
+            "effectiveBossHealthFactor": 1.0,
+            "stacked": false,
+            "combinedBossHealthFactor": 1.0
+          },
+          "elite": {
+            "batches": 0,
+            "changedUnits": 0,
+            "unsupported": 0,
+            "lastCandidates": 0,
+            "lastBaseChance": 0.0,
+            "lastAdjustedChance": 0.0
+          },
+          "samples": {},
+          "hookErrors": []
+        },
+        "RewardsRuntime": {
+          "installed": true,
+          "hooks": {
+            "itemDrops": true,
+            "sulf": true,
+            "rareLoot": true,
+            "weaponXp": true
+          },
+          "activeSnapshotSin": 0,
+          "factors": {
+            "itemDrop": 1.0,
+            "sulf": 1.0,
+            "rareLoot": 1.0,
+            "weaponXp": 1.0
+          },
+          "counters": {
+            "itemDropRolls": 0,
+            "extraItemDraws": 0,
+            "sulfAmountEvents": 0,
+            "sulfCoinsAdded": 0,
+            "rareSelectionsAdjusted": 0,
+            "weaponXpEvents": 0,
+            "weaponXpBonusAdded": 0.0
+          },
+          "samples": {},
+          "hookErrors": []
+        },
+        "WeaponRuntime": {
+          "installed": true,
+          "sidecar": "native-sha256-paired",
+          "profileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+          "rolls": 0,
+          "itemsRestoredFromSidecar": 0,
+          "sidecarWrites": 13,
+          "lastError": null,
+          "hookErrors": [],
+          "trackedPickups": "live",
+          "storageDirectory": "BepInEx/config/SulfurNGPlus/saves/weapons"
+        }
+      }
+    },
+    "incomingDamage": {
+      "ok": true,
+      "requested": 10.0,
+      "returned": true,
+      "playerHealthAfter": 100.0,
+      "snapshot": {
+        "CombatRuntime": {
+          "installed": true,
+          "healthSourceId": "0x4E475048",
+          "supported": {
+            "EnemyDamage": true,
+            "EnemyHealth": true,
+            "MovementSpeed": true,
+            "AttackSpeed": true,
+            "Density": true,
+            "EliteChance": true,
+            "ReducedHealing": true,
+            "BossDamage": true,
+            "BossHealth": true
+          },
+          "activeSnapshotSin": 0,
+          "activeBossHealthFactor": 1.0,
+          "pressure": {
+            "registered": true,
+            "effectiveBossHealthFactor": 1.0,
+            "stacked": false,
+            "combinedBossHealthFactor": 1.0
+          },
+          "elite": {
+            "batches": 0,
+            "changedUnits": 0,
+            "unsupported": 0,
+            "lastCandidates": 0,
+            "lastBaseChance": 0.0,
+            "lastAdjustedChance": 0.0
+          },
+          "samples": {},
+          "hookErrors": []
+        },
+        "RewardsRuntime": {
+          "installed": true,
+          "hooks": {
+            "itemDrops": true,
+            "sulf": true,
+            "rareLoot": true,
+            "weaponXp": true
+          },
+          "activeSnapshotSin": 0,
+          "factors": {
+            "itemDrop": 1.0,
+            "sulf": 1.0,
+            "rareLoot": 1.0,
+            "weaponXp": 1.0
+          },
+          "counters": {
+            "itemDropRolls": 0,
+            "extraItemDraws": 0,
+            "sulfAmountEvents": 0,
+            "sulfCoinsAdded": 0,
+            "rareSelectionsAdjusted": 0,
+            "weaponXpEvents": 0,
+            "weaponXpBonusAdded": 0.0
+          },
+          "samples": {},
+          "hookErrors": []
+        },
+        "WeaponRuntime": {
+          "installed": true,
+          "sidecar": "native-sha256-paired",
+          "profileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+          "rolls": 0,
+          "itemsRestoredFromSidecar": 0,
+          "sidecarWrites": 13,
+          "lastError": null,
+          "hookErrors": [],
+          "trackedPickups": "live",
+          "storageDirectory": "BepInEx/config/SulfurNGPlus/saves/weapons"
+        }
+      }
+    },
+    "enemySpeed": {
+      "ok": true,
+      "requestedSpeed": 1.0
+    },
+    "enemyCooldown": {
+      "ok": true
+    },
+    "playerHealing": {
+      "ok": true,
+      "requested": 10.0,
+      "returned": 105.0,
+      "healthAfter": 100.0
+    },
+    "snapshot": {
+      "CombatRuntime": {
+        "installed": true,
+        "healthSourceId": "0x4E475048",
+        "supported": {
+          "EnemyDamage": true,
+          "EnemyHealth": true,
+          "MovementSpeed": true,
+          "AttackSpeed": true,
+          "Density": true,
+          "EliteChance": true,
+          "ReducedHealing": true,
+          "BossDamage": true,
+          "BossHealth": true
+        },
+        "activeSnapshotSin": 0,
+        "activeBossHealthFactor": 1.0,
+        "pressure": {
+          "registered": true,
+          "effectiveBossHealthFactor": 1.0,
+          "stacked": false,
+          "combinedBossHealthFactor": 1.0
+        },
+        "elite": {
+          "batches": 0,
+          "changedUnits": 0,
+          "unsupported": 0,
+          "lastCandidates": 0,
+          "lastBaseChance": 0.0,
+          "lastAdjustedChance": 0.0
+        },
+        "samples": {},
+        "hookErrors": []
+      },
+      "RewardsRuntime": {
+        "installed": true,
+        "hooks": {
+          "itemDrops": true,
+          "sulf": true,
+          "rareLoot": true,
+          "weaponXp": true
+        },
+        "activeSnapshotSin": 0,
+        "factors": {
+          "itemDrop": 1.0,
+          "sulf": 1.0,
+          "rareLoot": 1.0,
+          "weaponXp": 1.0
+        },
+        "counters": {
+          "itemDropRolls": 0,
+          "extraItemDraws": 0,
+          "sulfAmountEvents": 0,
+          "sulfCoinsAdded": 0,
+          "rareSelectionsAdjusted": 0,
+          "weaponXpEvents": 0,
+          "weaponXpBonusAdded": 0.0
+        },
+        "samples": {},
+        "hookErrors": []
+      },
+      "WeaponRuntime": {
+        "installed": true,
+        "sidecar": "native-sha256-paired",
+        "profileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+        "rolls": 0,
+        "itemsRestoredFromSidecar": 0,
+        "sidecarWrites": 13,
+        "lastError": null,
+        "hookErrors": [],
+        "trackedPickups": "live",
+        "storageDirectory": "BepInEx/config/SulfurNGPlus/saves/weapons"
+      }
+    }
+  },
+  "afterProbes": {
+    "CombatRuntime": {
+      "installed": true,
+      "healthSourceId": "0x4E475048",
+      "supported": {
+        "EnemyDamage": true,
+        "EnemyHealth": true,
+        "MovementSpeed": true,
+        "AttackSpeed": true,
+        "Density": true,
+        "EliteChance": true,
+        "ReducedHealing": true,
+        "BossDamage": true,
+        "BossHealth": true
+      },
+      "activeSnapshotSin": 0,
+      "activeBossHealthFactor": 1.0,
+      "pressure": {
+        "registered": true,
+        "effectiveBossHealthFactor": 1.0,
+        "stacked": false,
+        "combinedBossHealthFactor": 1.0
+      },
+      "elite": {
+        "batches": 0,
+        "changedUnits": 0,
+        "unsupported": 0,
+        "lastCandidates": 0,
+        "lastBaseChance": 0.0,
+        "lastAdjustedChance": 0.0
+      },
+      "samples": {},
+      "hookErrors": []
+    },
+    "RewardsRuntime": {
+      "installed": true,
+      "hooks": {
+        "itemDrops": true,
+        "sulf": true,
+        "rareLoot": true,
+        "weaponXp": true
+      },
+      "activeSnapshotSin": 0,
+      "factors": {
+        "itemDrop": 1.0,
+        "sulf": 1.0,
+        "rareLoot": 1.0,
+        "weaponXp": 1.0
+      },
+      "counters": {
+        "itemDropRolls": 0,
+        "extraItemDraws": 0,
+        "sulfAmountEvents": 0,
+        "sulfCoinsAdded": 0,
+        "rareSelectionsAdjusted": 0,
+        "weaponXpEvents": 0,
+        "weaponXpBonusAdded": 0.0
+      },
+      "samples": {},
+      "hookErrors": []
+    },
+    "WeaponRuntime": {
+      "installed": true,
+      "sidecar": "native-sha256-paired",
+      "profileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+      "rolls": 0,
+      "itemsRestoredFromSidecar": 0,
+      "sidecarWrites": 13,
+      "lastError": null,
+      "hookErrors": [],
+      "trackedPickups": "live",
+      "storageDirectory": "BepInEx/config/SulfurNGPlus/saves/weapons"
+    }
+  },
+  "status": "ok",
+  "finishedUtc": "2026-12-26T18:26:42.7945102Z"
+}

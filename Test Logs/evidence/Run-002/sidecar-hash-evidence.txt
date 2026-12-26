@@ -1,0 +1,19 @@
+﻿Run-002 initial native save + sidecar hash evidence (dev off, slot 3 new game)
+Native slot-3.sss sha256: 2B83F3E746A59D808BD0F2F0497C38E2AFFBCBAF6791604F8A5AC8A2B7F55DA8
+Native slot-3-BACKUP.sss sha256: 2B83F3E746A59D808BD0F2F0497C38E2AFFBCBAF6791604F8A5AC8A2B7F55DA8
+Sidecar slot-3.json: {
+  "Schema": 1,
+  "Slot": 3,
+  "ProfileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+  "GameTick": 0,
+  "NativeSha256": "2B83F3E746A59D808BD0F2F0497C38E2AFFBCBAF6791604F8A5AC8A2B7F55DA8",
+  "Weapons": []
+}
+Sidecar slot-3.backup.json: {
+  "Schema": 1,
+  "Slot": 3,
+  "ProfileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+  "GameTick": 0,
+  "NativeSha256": "2B83F3E746A59D808BD0F2F0497C38E2AFFBCBAF6791604F8A5AC8A2B7F55DA8",
+  "Weapons": []
+}

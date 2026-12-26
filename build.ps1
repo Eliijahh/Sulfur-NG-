@@ -10,6 +10,8 @@ $SulfurDir = (Resolve-Path -LiteralPath $SulfurDir).Path
 if ($LASTEXITCODE) { throw 'Release build failed.' }
 & $sdk test "$PSScriptRoot\tests\SulfurNGPlus.Rules.Tests" -c Release --no-build --nologo
 if ($LASTEXITCODE) { throw 'Rules tests failed.' }
+& $sdk test "$PSScriptRoot\tests\SulfurNGPlus.Compatibility.Tests" -c Release --no-build --nologo
+if ($LASTEXITCODE) { throw 'Compatibility tests failed.' }
 
 $output = "$PSScriptRoot\src\SulfurNGPlus.Npc\bin\Release\net472"
 $dll = "$output\SulfurNGPlus.dll"

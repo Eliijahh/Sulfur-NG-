@@ -1,0 +1,172 @@
+{
+  "version": "0.9.0.0",
+  "utc": "2026-12-26T17:46:13.8892927Z",
+  "environment": "ChurchHub",
+  "Slot": 3,
+  "Revision": 4,
+  "TestModified": true,
+  "attempt": null,
+  "snapshotSin": null,
+  "SlotGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+  "Tier": 1,
+  "Sin": 5,
+  "Cap": 5,
+  "ranks": {
+    "EnemyDamage": 5,
+    "EnemyHealth": 0,
+    "MovementSpeed": 0,
+    "AttackSpeed": 0,
+    "Density": 0,
+    "EliteChance": 0,
+    "ReducedHealing": 0,
+    "BossDamage": 0,
+    "BossHealth": 0
+  },
+  "cleared": [
+    "Caves"
+  ],
+  "routes": {
+    "Caves": "Act_01_Caves",
+    "Town": "Act_01_Shanty",
+    "Sewers": "Act_01_Sewers",
+    "HedgeMaze": "Act_01_Hedgemaze",
+    "Dungeon": "Act_01_Dungeon",
+    "Castle": "Act_01_Castle",
+    "Forest": "Act_02_Forest",
+    "Fortress": "Act_02_Fortress",
+    "Desert": "Act_03_Desert",
+    "Witch": "Act_03_EndChurch"
+  },
+  "assemblies": [
+    "PerfectRandom.Sulfur.Core.dll: SHA-256 prefix 25B1AF485FB96C8F; entry points 4/4",
+    "PerfectRandom.Sulfur.Gameplay.dll: SHA-256 prefix E33C92D8820C911B; entry points 1/1",
+    "PerfectRandom.Sulfur.LevelGeneration.dll: SHA-256 prefix B63C966C4E617891; entry points 2/2"
+  ],
+  "counters": {
+    "bind": 1,
+    "completion_evidence": 1,
+    "go": 1,
+    "sidecar_write": 8,
+    "environment": 2,
+    "modal_open": 2,
+    "arm": 1,
+    "clear": 2,
+    "tier_change": 1,
+    "commit": 3,
+    "modal_close": 1
+  },
+  "history": [
+    "[NG+] seq=1 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=bind source=native",
+    "[NG+] seq=2 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=completion_evidence source=native progress=0 endlessCheckpoint=False",
+    "[NG+] seq=3 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=go source=native raw=ChurchHub stage=0 mode=Menu",
+    "[NG+] seq=4 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=5 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=environment source=native raw=Onboarding area=none",
+    "[NG+] seq=6 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=7 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=True bindings=0",
+    "[NG+] seq=8 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=9 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=10 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=11 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=12 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=sidecar_write source=native slot=3 backup=False bindings=0",
+    "[NG+] seq=13 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=environment source=native raw=ChurchHub area=none",
+    "[NG+] seq=14 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=modal_open source=developer",
+    "[NG+] seq=15 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=arm source=fixture",
+    "[NG+] seq=16 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=clear source=simulation attempt=a9012df4415242c896dea0ea15439a39 area=Witch result=unlocked count=0/10",
+    "[NG+] seq=17 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=tier_change source=simulation oldTier=0 newTier=1 newCap=5",
+    "[NG+] seq=18 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=1 test=False ng=0 activeSin=0/0 event=commit source=simulation action=FirstClear result=OK revision=2 tier=1 sin=0 cap=5 clears=0",
+    "[NG+] seq=19 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=2 test=True ng=1 activeSin=0/5 event=commit source=fixture action=Ranks result=OK revision=3 tier=1 sin=5 cap=5 clears=0",
+    "[NG+] seq=20 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=3 test=True ng=1 activeSin=5/5 event=clear source=simulation attempt=e01a7c2a683349d78279696b975a37cd area=Caves result=credited count=1/10",
+    "[NG+] seq=21 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=3 test=True ng=1 activeSin=5/5 event=commit source=simulation action=ClearArea result=OK revision=4 tier=1 sin=5 cap=5 clears=1",
+    "[NG+] seq=22 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=4 test=True ng=1 activeSin=5/5 event=modal_close source=developer",
+    "[NG+] seq=23 slot=3 gen=3af0d5514e5140cebdbad673f839204f rev=4 test=True ng=1 activeSin=5/5 event=modal_open source=developer"
+  ],
+  "owners": [
+    "chillvibes.sulfur.npcframework.chillfee",
+    "chillvibes.sulfur.npcframework.native",
+    "chillvibes.sulfur.npcframework.oilruntime",
+    "com.raritycolors",
+    "harmony-auto-cca2ac2f-9ff0-47b3-b875-0d1933ab40d5",
+    "harmony-auto-f496dea0-91a4-4bb3-9ab4-0e960975282d",
+    "local.sulfur.modoptions",
+    "org.bepinex.fixes.harmonyinterop",
+    "ryuka.sulfur.dynamicpressure",
+    "ryuka.sulfur.enemy_health_bars",
+    "sulfur.ngplus.core.combat",
+    "sulfur.ngplus.core.profiles",
+    "sulfur.ngplus.core.rewards",
+    "sulfur.ngplus.core.weapons"
+  ],
+  "combat": {
+    "installed": true,
+    "healthSourceId": "0x4E475048",
+    "supported": {
+      "EnemyDamage": true,
+      "EnemyHealth": true,
+      "MovementSpeed": true,
+      "AttackSpeed": true,
+      "Density": true,
+      "EliteChance": true,
+      "ReducedHealing": true,
+      "BossDamage": true,
+      "BossHealth": true
+    },
+    "activeSnapshotSin": null,
+    "activeBossHealthFactor": null,
+    "pressure": {
+      "registered": true,
+      "effectiveBossHealthFactor": 1.0,
+      "stacked": false,
+      "combinedBossHealthFactor": null
+    },
+    "elite": {
+      "batches": 0,
+      "changedUnits": 0,
+      "unsupported": 0,
+      "lastCandidates": 0,
+      "lastBaseChance": 0.0,
+      "lastAdjustedChance": 0.0
+    },
+    "samples": {},
+    "hookErrors": []
+  },
+  "rewards": {
+    "installed": true,
+    "hooks": {
+      "itemDrops": true,
+      "sulf": true,
+      "rareLoot": true,
+      "weaponXp": true
+    },
+    "activeSnapshotSin": null,
+    "factors": {
+      "itemDrop": null,
+      "sulf": null,
+      "rareLoot": null,
+      "weaponXp": null
+    },
+    "counters": {
+      "itemDropRolls": 0,
+      "extraItemDraws": 0,
+      "sulfAmountEvents": 0,
+      "sulfCoinsAdded": 0,
+      "rareSelectionsAdjusted": 0,
+      "weaponXpEvents": 0,
+      "weaponXpBonusAdded": 0.0
+    },
+    "samples": {},
+    "hookErrors": []
+  },
+  "weapons": {
+    "installed": true,
+    "sidecar": "native-sha256-paired",
+    "profileGeneration": "3af0d551-4e51-40ce-bdba-d673f839204f",
+    "rolls": 0,
+    "itemsRestoredFromSidecar": 0,
+    "sidecarWrites": 8,
+    "lastError": null,
+    "hookErrors": [],
+    "trackedPickups": "live",
+    "storageDirectory": "BepInEx/config/SulfurNGPlus/saves/weapons"
+  },
+  "sample": null
+}

@@ -1,0 +1,526 @@
+{
+  "scenario": "combat",
+  "startedUtc": "2026-12-26T18:04:29.4915354Z",
+  "steps": [
+    {
+      "t": "18:04:29.494",
+      "step": "awake"
+    },
+    {
+      "t": "18:04:29.529",
+      "step": "waiting for main menu"
+    },
+    {
+      "t": "18:04:43.864",
+      "step": "launching disposable slot 3"
+    },
+    {
+      "t": "18:05:17.536",
+      "step": "ChurchHub running"
+    },
+    {
+      "t": "18:05:20.548",
+      "step": "probe"
+    },
+    {
+      "t": "18:05:20.631",
+      "step": "armed fixture slot=3"
+    },
+    {
+      "t": "18:05:21.530",
+      "step": "fixture ranks set"
+    },
+    {
+      "t": "18:05:21.857",
+      "step": "fixture ready tier=8 ranks=5,5,3,3,5,3,5,4,4"
+    },
+    {
+      "t": "18:05:21.865",
+      "step": "going to Act_01_Caves"
+    },
+    {
+      "t": "18:05:25.978",
+      "step": "Act_01_Caves running"
+    },
+    {
+      "t": "18:05:31.550",
+      "step": "probe healing error: ArgumentException: Object of type 'PerfectRandom.Sulfur.Core.Stats.EntityAttributes' cannot be converted to type 'PerfectRandom.Sulfur.Core.Stats.EntityAttribute'."
+    },
+    {
+      "t": "18:05:33.547",
+      "step": "quitting"
+    }
+  ],
+  "slot": 3,
+  "probe": {
+    "gameState": "Running",
+    "environment": "ChurchHub",
+    "levelIndex": 0,
+    "isPlayerAtChurch": true,
+    "playerPosition": "(-5.81, 9.37, -10.92)",
+    "units": 8,
+    "npcs": 7,
+    "aliveNpcs": 7,
+    "pluginFound": true,
+    "panelFound": true,
+    "visitFound": true,
+    "profile": {
+      "slot": 3,
+      "revision": 7,
+      "testModified": true,
+      "tier": 8,
+      "generation": "3af0d551-4e51-40ce-bdba-d673f839204f"
+    },
+    "devTools": true,
+    "itemDatabaseCount": 1116,
+    "unitDatabaseCount": 157
+  },
+  "setup": {
+    "tier": 8,
+    "ranks": [
+      5,
+      5,
+      3,
+      3,
+      5,
+      3,
+      5,
+      4,
+      4
+    ],
+    "sin": 40
+  },
+  "fixture": {
+    "profile": {
+      "found": true,
+      "slot": 3,
+      "revision": 8,
+      "testModified": true,
+      "tier": 8,
+      "sin": 40,
+      "cap": 40,
+      "ranks": [
+        5,
+        5,
+        3,
+        3,
+        5,
+        3,
+        5,
+        4,
+        4
+      ],
+      "generation": "3af0d551-4e51-40ce-bdba-d673f839204f"
+    }
+  },
+  "environment": {
+    "id": "Act_01_Caves",
+    "levelIndex": 0,
+    "gameState": "Running",
+    "units": 8,
+    "aliveNpcs": 7,
+    "playerPosition": "(0.67, -10.25, 5.34)"
+  },
+  "afterLoad": {
+    "CombatRuntime": {
+      "installed": true,
+      "healthSourceId": "0x4E475048",
+      "supported": {
+        "EnemyDamage": true,
+        "EnemyHealth": true,
+        "MovementSpeed": true,
+        "AttackSpeed": true,
+        "Density": true,
+        "EliteChance": true,
+        "ReducedHealing": true,
+        "BossDamage": true,
+        "BossHealth": true
+      },
+      "activeSnapshotSin": 40,
+      "activeBossHealthFactor": 2.0,
+      "pressure": {
+        "registered": true,
+        "effectiveBossHealthFactor": 1.0,
+        "stacked": false,
+        "combinedBossHealthFactor": 2.0
+      },
+      "elite": {
+        "batches": 1,
+        "changedUnits": 2,
+        "unsupported": 0,
+        "lastCandidates": 7,
+        "lastBaseChance": 0.1,
+        "lastAdjustedChance": 0.4
+      },
+      "samples": {
+        "density": {
+          "Count": 1,
+          "LastBefore": 2.25,
+          "LastAfter": 4.5
+        },
+        "elite_chance": {
+          "Count": 1,
+          "LastBefore": 0.1,
+          "LastAfter": 0.4
+        },
+        "movement": {
+          "Count": 4,
+          "LastBefore": 4.89602852,
+          "LastAfter": 6.364837
+        }
+      },
+      "hookErrors": []
+    },
+    "RewardsRuntime": {
+      "installed": true,
+      "hooks": {
+        "itemDrops": true,
+        "sulf": true,
+        "rareLoot": true,
+        "weaponXp": true
+      },
+      "activeSnapshotSin": 40,
+      "factors": {
+        "itemDrop": 2.5,
+        "sulf": 3.0,
+        "rareLoot": 2.0,
+        "weaponXp": 2.0
+      },
+      "counters": {
+        "itemDropRolls": 0,
+        "extraItemDraws": 0,
+        "sulfAmountEvents": 0,
+        "sulfCoinsAdded": 0,
+        "rareSelectionsAdjusted": 1,
+        "weaponXpEvents": 0,
+        "weaponXpBonusAdded": 0.0
+      },
+      "samples": {
+        "rare_loot_chance": {
+          "Count": 1,
+          "LastBefore": 0.998374,
+          "LastAfter": 1.0
+        }
+      },
+      "hookErrors": []
+    },
+    "WeaponRuntime": "no Snapshot"
+  },
+  "probes": {
+    "playerFound": true,
+    "aliveNpcCount": 7,
+    "aliveNpcTypes": [
+      "Npc:UnitSO",
+      "Npc:UnitSO",
+      "Npc:UnitSO",
+      "Npc:UnitSO",
+      "Npc:UnitSO",
+      "Npc:UnitSO",
+      "Npc:UnitSO"
+    ],
+    "enemyFound": true,
+    "enemyName": "GoblinArcher",
+    "enemyIsBoss": false,
+    "enemyMaxHealth": 130.0,
+    "playerMaxHealth": 100.0,
+    "incomingDamage": {
+      "ok": true,
+      "requested": 10.0,
+      "returned": true,
+      "playerHealthAfter": 100.0,
+      "snapshot": {
+        "CombatRuntime": {
+          "installed": true,
+          "healthSourceId": "0x4E475048",
+          "supported": {
+            "EnemyDamage": true,
+            "EnemyHealth": true,
+            "MovementSpeed": true,
+            "AttackSpeed": true,
+            "Density": true,
+            "EliteChance": true,
+            "ReducedHealing": true,
+            "BossDamage": true,
+            "BossHealth": true
+          },
+          "activeSnapshotSin": 40,
+          "activeBossHealthFactor": 2.0,
+          "pressure": {
+            "registered": true,
+            "effectiveBossHealthFactor": 1.0,
+            "stacked": false,
+            "combinedBossHealthFactor": 2.0
+          },
+          "elite": {
+            "batches": 1,
+            "changedUnits": 2,
+            "unsupported": 0,
+            "lastCandidates": 7,
+            "lastBaseChance": 0.1,
+            "lastAdjustedChance": 0.4
+          },
+          "samples": {
+            "density": {
+              "Count": 1,
+              "LastBefore": 2.25,
+              "LastAfter": 4.5
+            },
+            "elite_chance": {
+              "Count": 1,
+              "LastBefore": 0.1,
+              "LastAfter": 0.4
+            },
+            "enemy_damage": {
+              "Count": 1,
+              "LastBefore": 10.0,
+              "LastAfter": 20.0
+            },
+            "movement": {
+              "Count": 4,
+              "LastBefore": 4.89602852,
+              "LastAfter": 6.364837
+            }
+          },
+          "hookErrors": []
+        },
+        "RewardsRuntime": {
+          "installed": true,
+          "hooks": {
+            "itemDrops": true,
+            "sulf": true,
+            "rareLoot": true,
+            "weaponXp": true
+          },
+          "activeSnapshotSin": 40,
+          "factors": {
+            "itemDrop": 2.5,
+            "sulf": 3.0,
+            "rareLoot": 2.0,
+            "weaponXp": 2.0
+          },
+          "counters": {
+            "itemDropRolls": 0,
+            "extraItemDraws": 0,
+            "sulfAmountEvents": 0,
+            "sulfCoinsAdded": 0,
+            "rareSelectionsAdjusted": 1,
+            "weaponXpEvents": 0,
+            "weaponXpBonusAdded": 0.0
+          },
+          "samples": {
+            "rare_loot_chance": {
+              "Count": 1,
+              "LastBefore": 0.998374,
+              "LastAfter": 1.0
+            }
+          },
+          "hookErrors": []
+        },
+        "WeaponRuntime": "no Snapshot"
+      }
+    },
+    "enemySpeed": {
+      "ok": true,
+      "requestedSpeed": 1.0
+    },
+    "enemyCooldown": {
+      "ok": true
+    },
+    "playerHealing": {
+      "ok": false,
+      "error": "ArgumentException: Object of type 'PerfectRandom.Sulfur.Core.Stats.EntityAttributes' cannot be converted to type 'PerfectRandom.Sulfur.Core.Stats.EntityAttribute'."
+    },
+    "snapshot": {
+      "CombatRuntime": {
+        "installed": true,
+        "healthSourceId": "0x4E475048",
+        "supported": {
+          "EnemyDamage": true,
+          "EnemyHealth": true,
+          "MovementSpeed": true,
+          "AttackSpeed": true,
+          "Density": true,
+          "EliteChance": true,
+          "ReducedHealing": true,
+          "BossDamage": true,
+          "BossHealth": true
+        },
+        "activeSnapshotSin": 40,
+        "activeBossHealthFactor": 2.0,
+        "pressure": {
+          "registered": true,
+          "effectiveBossHealthFactor": 1.0,
+          "stacked": false,
+          "combinedBossHealthFactor": 2.0
+        },
+        "elite": {
+          "batches": 1,
+          "changedUnits": 2,
+          "unsupported": 0,
+          "lastCandidates": 7,
+          "lastBaseChance": 0.1,
+          "lastAdjustedChance": 0.4
+        },
+        "samples": {
+          "attack_cooldown": {
+            "Count": 1,
+            "LastBefore": 1.0,
+            "LastAfter": 0.7692308
+          },
+          "density": {
+            "Count": 1,
+            "LastBefore": 2.25,
+            "LastAfter": 4.5
+          },
+          "elite_chance": {
+            "Count": 1,
+            "LastBefore": 0.1,
+            "LastAfter": 0.4
+          },
+          "enemy_damage": {
+            "Count": 1,
+            "LastBefore": 10.0,
+            "LastAfter": 20.0
+          },
+          "movement": {
+            "Count": 5,
+            "LastBefore": 2.93868327,
+            "LastAfter": 3.82028818
+          }
+        },
+        "hookErrors": []
+      },
+      "RewardsRuntime": {
+        "installed": true,
+        "hooks": {
+          "itemDrops": true,
+          "sulf": true,
+          "rareLoot": true,
+          "weaponXp": true
+        },
+        "activeSnapshotSin": 40,
+        "factors": {
+          "itemDrop": 2.5,
+          "sulf": 3.0,
+          "rareLoot": 2.0,
+          "weaponXp": 2.0
+        },
+        "counters": {
+          "itemDropRolls": 0,
+          "extraItemDraws": 0,
+          "sulfAmountEvents": 0,
+          "sulfCoinsAdded": 0,
+          "rareSelectionsAdjusted": 1,
+          "weaponXpEvents": 0,
+          "weaponXpBonusAdded": 0.0
+        },
+        "samples": {
+          "rare_loot_chance": {
+            "Count": 1,
+            "LastBefore": 0.998374,
+            "LastAfter": 1.0
+          }
+        },
+        "hookErrors": []
+      },
+      "WeaponRuntime": "no Snapshot"
+    }
+  },
+  "afterProbes": {
+    "CombatRuntime": {
+      "installed": true,
+      "healthSourceId": "0x4E475048",
+      "supported": {
+        "EnemyDamage": true,
+        "EnemyHealth": true,
+        "MovementSpeed": true,
+        "AttackSpeed": true,
+        "Density": true,
+        "EliteChance": true,
+        "ReducedHealing": true,
+        "BossDamage": true,
+        "BossHealth": true
+      },
+      "activeSnapshotSin": 40,
+      "activeBossHealthFactor": 2.0,
+      "pressure": {
+        "registered": true,
+        "effectiveBossHealthFactor": 1.0,
+        "stacked": false,
+        "combinedBossHealthFactor": 2.0
+      },
+      "elite": {
+        "batches": 1,
+        "changedUnits": 2,
+        "unsupported": 0,
+        "lastCandidates": 7,
+        "lastBaseChance": 0.1,
+        "lastAdjustedChance": 0.4
+      },
+      "samples": {
+        "attack_cooldown": {
+          "Count": 1,
+          "LastBefore": 1.0,
+          "LastAfter": 0.7692308
+        },
+        "density": {
+          "Count": 1,
+          "LastBefore": 2.25,
+          "LastAfter": 4.5
+        },
+        "elite_chance": {
+          "Count": 1,
+          "LastBefore": 0.1,
+          "LastAfter": 0.4
+        },
+        "enemy_damage": {
+          "Count": 1,
+          "LastBefore": 10.0,
+          "LastAfter": 20.0
+        },
+        "movement": {
+          "Count": 5,
+          "LastBefore": 2.93868327,
+          "LastAfter": 3.82028818
+        }
+      },
+      "hookErrors": []
+    },
+    "RewardsRuntime": {
+      "installed": true,
+      "hooks": {
+        "itemDrops": true,
+        "sulf": true,
+        "rareLoot": true,
+        "weaponXp": true
+      },
+      "activeSnapshotSin": 40,
+      "factors": {
+        "itemDrop": 2.5,
+        "sulf": 3.0,
+        "rareLoot": 2.0,
+        "weaponXp": 2.0
+      },
+      "counters": {
+        "itemDropRolls": 0,
+        "extraItemDraws": 0,
+        "sulfAmountEvents": 0,
+        "sulfCoinsAdded": 0,
+        "rareSelectionsAdjusted": 1,
+        "weaponXpEvents": 0,
+        "weaponXpBonusAdded": 0.0
+      },
+      "samples": {
+        "rare_loot_chance": {
+          "Count": 1,
+          "LastBefore": 0.998374,
+          "LastAfter": 1.0
+        }
+      },
+      "hookErrors": []
+    },
+    "WeaponRuntime": "no Snapshot"
+  },
+  "status": "ok",
+  "finishedUtc": "2026-12-26T18:05:33.5448445Z"
+}

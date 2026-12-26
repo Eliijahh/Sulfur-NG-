@@ -1,8 +1,8 @@
 # SULFUR NG+ — Development status
 
-**Last updated:** 26 December 2026 · **Installed build:** 0.8.0 · **Next:** Phase 9, awaiting go-ahead
+**Last updated:** 26 December 2026 · **Installed build:** 0.9.0 (Phase 9 verification build + live hotfixes) · **Next:** Run-003 API-harness scenarios for remaining live cases
 
-The installed build includes campaign tracking, local NG+ profiles, the **Book of Penance**, the **Penitent** NPC, combat/spawn modifiers, passive rewards, and **weapon enhancement tiers, per-instance identity, extended ranks and paired sidecar persistence**. Positive-Sin settings require the combat, reward and weapon hook groups. Standard weapons remain vanilla; enhanced weapons display `Name +1` through `Name +4`. **No live Unity or gameplay verification has been run; all runtime behavior below still requires the checks in the Testing Guide.**
+The installed build includes campaign tracking, local NG+ profiles, the **Book of Penance**, the **Penitent** NPC, combat/spawn modifiers, passive rewards, and weapon enhancement tiers, per-instance identity, extended ranks and paired sidecar persistence. Phase 9 added automated compatibility tests, an in-process test-only API harness and per-run test logs. **Offline suites pass; live Run-002 verified launch, startup/Harmony binding, saves/sidecars, developer fixtures, progression persistence and combat/hook telemetry, and found and fixed an initial-spawn enemy-health bug.** See [Test Logs/Run-002-2026-12-26.md](Test%20Logs/Run-002-2026-12-26.md); many UI/reward/weapon/boss live cases remain not run.
 
 ## Roadmap
 
@@ -16,7 +16,7 @@ The installed build includes campaign tracking, local NG+ profiles, the **Book o
 | 6 | Combat, healing, enemy density and elite spawns | 0.6.0 installed; 228 tests passed; live checks pending |
 | 7 | Passive loot, currency and weapon XP bonuses | 0.7.0 installed; 263 tests passed; live checks pending |
 | 8 | Weapon enhancement, item identity, extended ranks and persistence | 0.8.0 installed; 267 tests passed; live checks pending |
-| 9 | Integration, compatibility and balance testing | Planned |
+| 9 | Integration, compatibility and testing-guide verification | 0.9.0 installed; 280 offline tests pass; Run-002 live verification in progress (see Test Logs) |
 
 Test counts are cumulative for each build. Offline checks use installed assembly metadata and temporary test data. They do not run the game.
 
@@ -184,6 +184,42 @@ Release build: zero warnings or errors. **267 tests passed**, including new [Enh
 - **Scope/exclusions:** only round-start new loot from the `SpawnLootFromKillOrDestroy` and `SpawnLootFrom(LootTable, …)` scopes is rolled. Scripted `SpawnSpecificLootTable`, placed/tallgrass/other `SpawnLootFrom` callers are a broader set than enemy/boss/chests and need live scope review. Standard-rolled weapons have no binding. Existing pre-0.8 items are never retrofitted. `ShopKeeper.Exit` indexing is not patched separately; buyback depends on `GetSerialized` tagging and must be tested live.
 - **UI:** pickup labels and `ItemDescription` tooltips are hooked; the equipped HUD (`WeaponSlot`) exposes only icon/rank fields, not a weapon-name text field, so no HUD name suffix is added. Appending through `flavorText` is a live layout check. RarityColors may still color the native name.
 - **Developer tools:** test spawn uses the currently equipped eligible gun's definition rather than an arbitrary catalog selector; rank editing applies to the currently equipped bound gun. Both remain disposable-save tools and were not run in Unity.
+
+## Phase 9 — Testing-guide verification · 0.9.0 · 26 December 2026
+
+### Implemented
+
+- Added [SulfurNGPlus.Compatibility.Tests.csproj](tests/SulfurNGPlus.Compatibility.Tests/SulfurNGPlus.Compatibility.Tests.csproj) to the solution. Its five tests cover:
+  - **A06:** `GameProbe` accepts the installed game build and rejects a missing/incompatible fixture with diagnostics; the real `Smoke.ps1` verifies plugin discovery, Penitent pack loading, all 41 hook signatures, eight IL sequences and weapon label fields; installed NPC Framework `NpcServiceRegistry.Register` signature.
+  - **A07:** exact static `MutateEnemies` signature with by-ref `Unity.Mathematics.Random`; one `validRooms * packDensity → CeilToInt` product and one distinct room-limit expression; `packBudget` is only read; `FileAccess_PC.WriteToDisk(string, SulfurSaveState, Action<SaveResults>)` and all three rank methods exist; plugin transpilers reference only their helper calls and write no shared game fields.
+- Extracted [NativeWriteLatch.cs](src/SulfurNGPlus/Profiles/NativeWriteLatch.cs) and wired it into [WeaponRuntime.cs](src/SulfurNGPlus/Weapons/WeaponRuntime.cs). Native save callbacks are forwarded unchanged while failures latch; sidecar publication happens once, only after a callback and verified native-file change, and rejects error-then-OK, null-caller handling, exceptions, failed verification/write and late callbacks. A08 fixtures are in [SaveCallbackLatchTests.cs](tests/SulfurNGPlus.Rules.Tests/SaveCallbackLatchTests.cs).
+- Added `CombatMath.EliteQuota` and A09 fixtures for 20 candidates at p=0.25 and ranks 0–3 → 5/7/9/11, empty/one-candidate batches, p=0.95 cap, truncation and excluded/unknown routes in [CombatMathTests.cs](tests/SulfurNGPlus.Rules.Tests/CombatMathTests.cs).
+- [build.ps1](build.ps1) now runs both test suites before smoke/staging/installation.
+- Created [Test Logs/Run-001-2026-12-26.md](Test%20Logs/Run-001-2026-12-26.md) as the reference result log for this run. Each subsequent testing run gets the next numbered file, preserving earlier results.
+
+### Verification and current status
+
+- Release build: **0 warnings, 0 errors**.
+- Rules tests: **275 passed**, 0 failed, 0 skipped.
+- Compatibility tests: **5 passed**, 0 failed, 0 skipped.
+- Total offline tests: **280 passed**.
+- Offline smoke/installed checks: core and NPC 0.9.0, framework pack manifest/PNGs, 41 hook signatures, 8 IL sequences, weapon label fields, all three game assembly fingerprints and seven GameProbe entry points passed. Three installed DLL hashes matched the build.
+- Test harness corrections during setup: report count for `GameProbe` is three assembly lines (7 entry points are summarized in warnings only on failures), compatibility smoke must point at the NPC output folder containing all three DLLs, room-limit/`packBudget` checks needed exact operand/count assumptions, and transpiler helpers are referenced through string constants in `AccessTools.Method`. No failing product test remains.
+
+### Live verification — Run 002
+
+- Created [Test Logs/Run-002-2026-12-26.md](Test%20Logs/Run-002-2026-12-26.md) with case-by-case live results and evidence under [Test Logs/evidence/Run-002](Test%20Logs/evidence/Run-002). Run-001 remains unchanged as the offline baseline.
+- Added a **test-only in-process harness** in [src/SulfurNGPlus.TestHarness](src/SulfurNGPlus.TestHarness) driven by [tests/Harness.ps1](tests/Harness.ps1). It auto-loads disposable slot 3 through `MenuManager.LaunchGameForSlot`, advances loading with Input System key events, applies fixture tiers/ranks through `DeveloperSession`, enters Caves through `GameManager.GoToLevel`, invokes native hooks via reflection, exports JSON and quits. It is not built, staged or installed by `build.ps1`; the installed `BepInEx\plugins\SulfurNGPlus.Harness` copy is test-only.
+- Live PASS checks: real Steam/Unity/BepInEx startup; external mod coexistence; all three hook groups and Penitent adapter; F6 off is a no-op; F6 panel shows slot/gen/tier/hook health; arm confirmation and TEST banner; Mark vanilla clear → tier 1 cap 5; allocate 5 Sin; complete Caves; Escape release; diagnostics export; reload persistence (NG+1, 5/5 Sin, 1/10 Caves, TEST disarmed); native save/backup SHA-256 paired with sidecars across saves/reloads; NPC Framework Penitent placement and visual presence. Slots 1 and 2 hashes matched the pre-run backup.
+- Live combat baseline (tier 8, Sin 0): no telemetry samples and base enemy health. Live maximum Sin 40: enemy damage 10→20, enemy health ×2 (80→160, 180→360), movement ×1.3, attack cooldown 0.5→0.384615, healing 10→5, density product ×2, elite chance 0.1→0.4; deep elite batch candidates 10→target 4 changed 4 (other batches 7→2/2, 4→1/1). Rewards snapshot at Sin 40 shows factors 2.5/3/2/2 and installed hooks; no controlled loot events yet.
+- **Live defect fixed:** enemy health scaling was skipped for enemies spawned during level setup because `CombatRuntime.IsCampaignEnemy` required `GameManager.PlayerUnit` to exist (enemies spawn first). Prodding via native `Spawn()` after load doubled health and proved the hook itself. [CombatRuntime.cs](src/SulfurNGPlus/Combat/CombatRuntime.cs) now uses `Faction.IsFactionHostileToFaction(unit.FactionId, FactionIds.Player)` when the player is absent; fresh 40-Sin loads now show doubled health and `enemy_health` telemetry while baseline stays unscaled. Also removed the unused `Pickup.ItemSO` lookup that caused a startup warning and fixed the literal developer-mode log placeholder.
+- Rebuilt/reinstalled after the fix: 275 rules + 5 compatibility tests pass, smoke passes, all three installed DLLs match staging.
+
+### Limits and release status
+
+- **Live verification is partial.** U01–U04/U06 (Book UI), most of L03–L04, W01/W02/W03/W05–W07/W09/W10, P05/P07, D02–D04, C05 and boss/C03/C04 deep cases remain NOT RUN; details and partial statuses are recorded per case in Run-002. UI/interaction via the API harness is the next expansion target.
+- Manual desktop automation confirmed the F6 flow and NPC visual presence; the harness now replaces manual menu/play interaction for functional scenarios.
+- **Release is not approved yet.** Run-003 should add harness scenarios for the remaining cases and record outcomes in a new numbered log; failures should be fixed and affected cases rerun.
 
 ## Maintaining this record
 

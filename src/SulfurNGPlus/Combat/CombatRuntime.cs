@@ -251,9 +251,14 @@ internal sealed class CombatRuntime
         var gm = GameManager.Instance;
         if (gm == null || gm.IsEndless) return false;
         var player = gm.PlayerUnit;
-        if (player == null || ReferenceEquals(unit, player)) return false;
+        if (player != null && ReferenceEquals(unit, player)) return false;
         var definition = unit.unitSO;
         if (definition == null || definition.isCivilian || definition.isProtectedNpc) return false;
+        // Enemies are spawned before the player during level setup. Hostility
+        // must not depend on the player already existing or initial enemies
+        // miss health scaling until they respawn.
+        if (player == null)
+            return Faction.IsFactionHostileToFaction(unit.FactionId, FactionIds.Player);
         return unit.IsHostileTo(player);
     }
 

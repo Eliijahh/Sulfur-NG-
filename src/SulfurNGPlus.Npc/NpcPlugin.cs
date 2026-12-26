@@ -4,9 +4,9 @@ using ChillVibes.Sulfur.Framework;
 
 namespace SulfurNGPlus.Npc;
 
-[BepInPlugin("sulfur.ngplus.npc", "SULFUR NG+ / The Penitent", "0.8.0")]
+[BepInPlugin("sulfur.ngplus.npc", "SULFUR NG+ / The Penitent", "0.9.0")]
 [BepInProcess("Sulfur.exe")]
-[BepInDependency("sulfur.ngplus.core", "0.8.0")]
+[BepInDependency("sulfur.ngplus.core", "0.9.0")]
 [BepInDependency(NpcServiceRegistry.FrameworkGuid, BepInDependency.DependencyFlags.HardDependency)]
 public sealed class NpcPlugin : BaseUnityPlugin
 {

@@ -45,7 +45,6 @@ internal sealed class WeaponRuntime
     private static readonly ConditionalWeakTable<InventoryData, WeaponBinding> DataBindings = new();
     private static readonly ConditionalWeakTable<InventoryItem, WeaponBinding> ItemBindings = new();
     private static readonly FieldInfo? PickupText = AccessTools.Field(typeof(Pickup), "itemText");
-    private static readonly FieldInfo? PickupItem = AccessTools.Field(typeof(Pickup), "ItemSO");
     private static readonly FieldInfo? DescTitleFull = AccessTools.Field(typeof(ItemDescription), "titleTextFull");
     private static readonly FieldInfo? DescTitleShort = AccessTools.Field(typeof(ItemDescription), "titleTextShort");
     private static readonly FieldInfo? DescFlavor = AccessTools.Field(typeof(ItemDescription), "flavorText");
@@ -66,17 +65,15 @@ internal sealed class WeaponRuntime
     private sealed class WriteContext
     {
         public string Path = "";
-        public string Sha256 = "";
         public int Slot;
         public bool Backup;
-        public bool CallbackError;
         public bool HadFile;
         public DateTime LastWrite;
         public long Length;
         public string BeforeHash = "";
         public WeaponSidecar? Sidecar;
         public SaveResults? LastResult;
-        public int Callbacks;
+        public NativeWriteLatch Latch { get; } = new();
     }
 
     public WeaponRuntime(Plugin owner, ProfileStore profiles, WeaponStore store)
@@ -567,9 +564,8 @@ internal sealed class WeaponRuntime
             var original = callback;
             callback = result =>
             {
-                context.Callbacks++;
                 context.LastResult = result;
-                if (result != SaveResults.OK) context.CallbackError = true;
+                context.Latch.Observe(result == SaveResults.OK);
                 original?.Invoke(result);
             };
             return context;
@@ -598,13 +594,17 @@ internal sealed class WeaponRuntime
 
     private void FinishWrite(WriteContext ctx)
     {
-        if (ctx.CallbackError || ctx.Sidecar == null) return;
-        if (!File.Exists(ctx.Path)) return;
-        if (ctx.HadFile && File.GetLastWriteTimeUtc(ctx.Path) == ctx.LastWrite &&
-            new FileInfo(ctx.Path).Length == ctx.Length && Sha256(ctx.Path) == ctx.BeforeHash)
-            return; // native write failed silently without callback
-        ctx.Sidecar.NativeSha256 = Sha256(ctx.Path);
-        store.Write(ctx.Slot, ctx.Backup, ctx.Sidecar);
+        if (ctx.Sidecar == null) return;
+        bool published = ctx.Latch.TryPublish(
+            () => File.Exists(ctx.Path) && !(ctx.HadFile &&
+                File.GetLastWriteTimeUtc(ctx.Path) == ctx.LastWrite &&
+                new FileInfo(ctx.Path).Length == ctx.Length && Sha256(ctx.Path) == ctx.BeforeHash),
+            () =>
+            {
+                ctx.Sidecar.NativeSha256 = Sha256(ctx.Path);
+                store.Write(ctx.Slot, ctx.Backup, ctx.Sidecar);
+            });
+        if (!published) return;
         saved++;
         owner.WeaponEvent($"event=sidecar_write source=native slot={ctx.Slot} backup={ctx.Backup} bindings={ctx.Sidecar.Weapons.Count}");
     }
