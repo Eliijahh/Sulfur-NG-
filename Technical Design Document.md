@@ -22,7 +22,7 @@ Record assembly fingerprints in diagnostic logs. SHA-256 prefixes for this revie
 
 | Project | Responsibility | Deployed artifact |
 |---|---|---|
-| `src/SulfurNGPlus.Rules` | Pure C# calculations, progression state machine, quality distribution, validation; no Unity dependency | `SulfurNGPlus.Rules.dll` |
+| `src/SulfurNGPlus.Rules` | Pure C# calculations, progression state machine, enhancement-tier distribution, validation; no Unity dependency | `SulfurNGPlus.Rules.dll` |
 | `src/SulfurNGPlus` | Plugin `sulfur.ngplus.core`, game adapters, Harmony patches, state storage, Church panel model | `SulfurNGPlus.dll` |
 | `src/SulfurNGPlus.Npc` | Plugin `sulfur.ngplus.npc`, hard dependencies on core and NPC Framework; service registration and panel | `SulfurNGPlus.Npc.dll` |
 | `content/Penitent` | Proposed original character pack: manifest, artwork, service icon, placement | `BepInEx/plugins/NpcFramework/Characters/Penitent/` |
@@ -44,11 +44,11 @@ Run automated tests and isolated BepInEx discovery before staging a release. Dep
 | `ProgressionService` | First clear detection, eligible areas, clear set and tier changes |
 | `ExpeditionContext` | Immutable settings captured at departure, current area, run eligibility |
 | `CombatPatches` / `SpawnPatches` | Hostile classification, stat changes, spawn generation and healing |
-| `LootPatches` / `QualityService` | Drop provenance, passive bonuses, one quality roll per weapon |
+| `LootPatches` / `EnhancementService` | Drop provenance, passive bonuses, one enhancement roll per eligible new weapon |
 | `WeaponBindingStore` / `WeaponPatches` | Runtime weapon identity, serialization, derived stats, ranks and tooltip |
 | `ChurchPanelModel` | Editable draft, preview, validation and commit |
 
-Separate **expedition effects** from **persistent weapon properties**. Only apply expedition effects in eligible campaign environments with an active snapshot. At zero Sin, bypass all bonus/quality RNG, including any draws that might change vanilla randomness. Previously rolled equipment keeps its properties in the Church and at lower Sin. Exclude Endless from new rolls, progression, enemy changes and passive bonuses; verify existing equipment can be carried through safely.
+Separate **expedition effects** from **persistent weapon properties**. Only apply expedition effects in eligible campaign environments with an active snapshot. At zero Sin, bypass all bonus/enhancement RNG, including any draws that might change vanilla randomness. Previously rolled equipment keeps its enhancement tier and suffix in the Church and at lower Sin. Exclude Endless from new rolls, progression, enemy changes and passive bonuses; verify existing equipment can be carried through safely.
 
 **Failure policy:** If a required hook is missing, prevent selecting affected ranks and show the reason. Block a new NG+ activation if the current configuration cannot be applied or rewards cannot be persisted. Never award Sin for an inactive penalty. Continue loading known weapon records where safe. A failed patch group must not leave a partially installed transpiler set.
 
@@ -96,7 +96,7 @@ Store versioned profiles under `Paths.ConfigPath/SulfurNGPlus/saves/slot-N.json`
 |---|---|
 | Profile | `schemaVersion`, slot index, slot generation UUID, unlocked tier, ranks keyed by stable modifier ID, completed area IDs, optional active attempt |
 | Save generation | Generation ID, slot generation, `GAME_TICK` as a hint, native save fingerprint, inventory bindings, compatible profile revision |
-| Weapon binding | Mod UUID, quality, container path + serialized position/index, definition ID, validation fingerprint, custom XP if required, base-stat restoration data if required |
+| Weapon binding | Mod UUID, enhancement tier (numeric `0–4`), container path + serialized position/index, definition ID, validation fingerprint, custom XP if required, base-stat restoration data if required |
 
 **Verified:** `InventoryItem.GetSerialized()` creates `InventoryData` with item ID, slot/grid position, attributes, attachments, enchantments and other values. `InventoryItem.SetupStats(InventoryData)` loads saved attributes. `InventoryData` is a class; its `identifier` is used for legacy ID translation. It is **not** a safe per-gun UUID. Vanilla `ItemDefinition.itemQuality` is shared across copies.
 
@@ -109,14 +109,14 @@ Use `ConditionalWeakTable` records keyed by `Pickup`, `InventoryData` and `Inven
 | Fresh weapon | Bind the result of a confirmed eligible loot spawn to its `Pickup`. `Pickup.DroppedByPlayer` is implemented as `inventoryData != null`; synthesizing data for a new pickup changes native behavior. Keep null data null. |
 | Pickup → grid or equipment | `InteractionManager.ExecutePickup` passes the pickup's data to `ItemGrid.AddItem`. Both `AddItemToPosition` and the auto-equip route through `InventoryUI.SpawnItemInSlot` must reach the bound item. Carry a scoped pending pickup record through the synchronous call, matched by pickup, definition and destination. Bind in the full `InventoryItem.Setup` prefix, before `SetupStats`. Ignore dummy/tooltip items. Consume only on success; a full backpack must leave the roll on the ground. Clear scope in a finalizer, including nested calls and exceptions. |
 | Inventory → world | **`InventoryItem.DropFromPlayer` bypasses `GetSerialized`**: it constructs `InventoryData` inline and calls `InteractionManager.SpawnPickup`. Scope the source binding around this call; associate the passed data before pickup setup and the returned pickup afterward. Never roll again. |
-| Save, stash and shop | `ItemGrid.GetSerializedContents`, `Paperdoll.GetSerializedContents` and `GameManager.SaveStashData` use `GetSerialized`. Bind its returned data in a postfix. `ShopKeeper.Exit` serializes grids; index previously bound guns in `SHOPKEEPER_INVENTORY[key].items` and `itemsHidden` where present. Vendor stock receives no new quality. Test buyback only while the native shop retains the gun. |
+| Save, stash and shop | `ItemGrid.GetSerializedContents`, `Paperdoll.GetSerializedContents` and `GameManager.SaveStashData` use `GetSerialized`. Bind its returned data in a postfix. `ShopKeeper.Exit` serializes grids; index previously bound guns in `SHOPKEEPER_INVENTORY[key].items` and `itemsHidden` where present. Vendor stock receives no new enhancement roll. Test buyback only while the native shop retains the gun. |
 | Insurance | `LootManager.RescueInsuredBackpackItems` uses `GetSerialized`; `RegisterDroppedInsuredPickup` reads pickup data. Both rescue paths feed `INSURED_ITEMS`. `ChurchCollectionLootable.LootSpawnRoutine` processes legacy data then calls `SpawnPickup`. Propagate existing identity through this return path, never treat insurance as new loot. |
 
 ### 4.2 PC save transaction
 
 **Verified:** `FileAccess_PC` uses `Application.persistentDataPath`, `Sulfur_SaveSlot_{slot}.sss` and `Sulfur_SaveSlot_{slot}-BACKUP.sss`. Both normal and explicit backup writes reach `WriteToDisk(string,SulfurSaveState,Action<SaveResults>)`. It serializes with `JsonUtility.ToJson`, UTF-8 and GZip, then replaces/moves a `.tmp` file. Its transient `.bak` is deleted. **The error handlers call the callback with an error and then flow to the common OK callback when non-null.** An OK alone is unsafe evidence of success.
 
-1. Patch the shared path overload once on PC. Resolve paths using the game methods. Stage an immutable record before serialization: slot generation, destination kind, profile revision, list indices, container keys, equipment/grid locations, weapon UUIDs, quality, definition IDs and native item fingerprints. Include `INVENTORY`, `STASH`, insurance and retained shop items. Detect duplicate bindings. Never use a definition ID or `GAME_TICK` alone.
+1. Patch the shared path overload once on PC. Resolve paths using the game methods. Stage an immutable record before serialization: slot generation, destination kind, profile revision, list indices, container keys, equipment/grid locations, weapon UUIDs, enhancement tier, definition IDs and native item fingerprints. Include `INVENTORY`, `STASH`, insurance and retained shop items. Detect duplicate bindings. Never use a definition ID or `GAME_TICK` alone.
 2. Observe callback results without changing the native caller's callback sequence. Keep an error latch per invocation. Finalize mod state once after return, only on clean completion and verified target content, even for a null callback. On error, exception, stale write or ambiguous target keep the last good generation. Compare the staged native projection with the actual decoded snapshot and record its file fingerprint. Maintain separate primary and explicit backup histories; use atomic same-directory sidecar replacement and recoverable pending metadata. Do not rely on the temporary `.bak`.
 3. `SulfurSaveState.ReadFromDisk(int,bool)` delegates to a yielding PC reader which decompresses and calls `JsonUtility.FromJson<SulfurSaveState>`. Wrap the iterator, preserve null yields and disposal, and bind successfully decoded data by reference before passing it to inventory reconstruction. Choose the sidecar for the actual primary/backup source. Never activate a menu preview as the current session. Match exact location/index and native fields for the matching generation. Two identical serialized guns can only be distinguished by their position within that snapshot.
 4. Reject mismatched/ambiguous generations and surface recovery instructions. Never guess between duplicates or overwrite a good backup. A missing sidecar on a genuinely new vanilla profile is normal. Archive profiles on confirmed deletion/reuse. Sidecars require separate cloud transfer. Byte-identical native snapshots cannot prove which sidecar revision belongs to a manually restored file; restore pairs together.
@@ -158,25 +158,39 @@ For snapshot Sin `S`: item factor `1 + 0.0375*S`, SULF `1 + 0.05*S`, rare loot a
 | Rare loot | **Proposed definition:** use native `ItemDefinition.itemQuality` of Rare or higher for eligible non-weapon items. `LootManager.SelectItemsFromTable(LootTable)` reads `LootEntry.lootWeight`. Verify the actual roll algorithm. For a single weighted choice, compute native rare probability `p`, target `min(1,p*factor)` and preserve relative weights within both groups. For independent rolls, scale eligible probabilities directly. Preserve weapon/category probability, guaranteed entries, cooldowns and existing exclusions. Do not simply double weights and assume probabilities double. |
 | Weapon XP | `Weapon.AddExperience(float)` forwards to `InventoryItem.AddExperience(float)`. Patch only the latter for earned player XP. Keep vanilla eligibility checks for throwable/melee weapons. Exclude initial rank grants, loading, restoration and synthetic XP. |
 
-**Proposed source scope for v1:** Apply weapon quality to newly generated campaign weapon loot from enemies, bosses and randomized chests. Keep vendor stock, scripted rewards, starter gear, player drops and restored items unchanged pending explicit inclusion. Trace `LootManager.GetLootItems(Container)`, `SpawnSelectedItems`, `SpawnLootFrom` and `InteractionManager.SpawnPickup` to track provenance. `Pickup.SetupAndSpawn` also receives `InventoryData` and a container. Mere creation of a pickup does not prove it is new loot. Pass provenance through delayed spawns explicitly and dispose short-lived scopes even on exceptions.
+**Proposed source scope for v1:** Apply weapon enhancement rolls to newly generated campaign weapon loot from enemies, bosses and randomized chests. Keep vendor stock, scripted rewards, starter gear, player drops and restored items unchanged pending explicit inclusion. Trace `LootManager.GetLootItems(Container)`, `SpawnSelectedItems`, `SpawnLootFrom` and `InteractionManager.SpawnPickup` to track provenance. `Pickup.SetupAndSpawn` also receives `InventoryData` and a container. Mere creation of a pickup does not prove it is new loot. Pass provenance through delayed spawns explicitly and dispose short-lived scopes even on exceptions.
 
-## 7. Blessings and ranks
+## 7. Weapon enhancement and ranks
 
-### Quality roll
+### Naming and persistence
 
-Use the FDD's nine probability rows exactly. For intermediate Sin, linearly interpolate adjacent rows with `t=(S%5)/5.0`, using the final row directly at 40. This rewards every point; it also permits small Epic/Legendary chances between the listed milestones. Validate nonnegative rows summing to 100. The panel displays `SinSelection.Rewards.QualityPercent`; `Rewards.RollQuality` samples this distribution using a separate injectable integer RNG. No passive rare loot multiplier on this roll.
+The five tiers are numbered `0–4` internally and displayed as follows:
 
-The game already defines `ItemQuality` with the same five names. Keep NG+ quality on the weapon instance, separate from the shared definition and native loot rarity. Restrict initial support to rank-capable guns (`ItemDefinition.HasRank`, `WeaponSO`, verified XP eligibility). Test exotic weapons before enabling. Common and pre-mod weapons use vanilla behavior.
+| Tier | Display label | Weapon name display |
+|---:|---|---|
+| 0 | Standard | `Long Gun` (no suffix) |
+| 1 | +1 | `Long Gun +1` |
+| 2 | +2 | `Long Gun +2` |
+| 3 | +3 | `Long Gun +3` |
+| 4 | +4 | `Long Gun +4` |
+
+Use the suffix **only** on the individual weapon instance's displayed name. Do not change `ItemDefinition.displayName`, native `ItemQuality` (`Common` through `Legendary`) or native loot-rarity labels/colors. Store the tier as its numeric value, not as a formatted name. Where this document says "weapon" or "enhancement tier", it refers to this instance property; "quality" is reserved for the game's native item rarity.
+
+### Enhancement roll
+
+Use the FDD's nine probability rows exactly. For intermediate Sin, linearly interpolate adjacent rows with `t=(S%5)/5.0`, using the final row directly at 40. This rewards every point; it also permits small `+3`/`+4` chances between the listed milestones. Validate nonnegative rows summing to 100. The panel displays `SinSelection.Rewards.EnhancementPercent`; `Rewards.RollEnhancement` samples this distribution using a separate injectable integer RNG. No passive rare loot multiplier on this roll.
+
+The game already defines native `ItemQuality` with the names Common, Uncommon, Rare, Epic and Legendary. Do not reuse that enum or its labels for NG+ tiers. Keep the NG+ enhancement tier on the weapon instance, separate from the shared definition and native loot rarity. Restrict initial support to rank-capable guns (`ItemDefinition.HasRank`, `WeaponSO`, verified XP eligibility). Test exotic weapons before enabling. Standard and pre-mod weapons use vanilla behavior.
 
 ### Stat and rank handling
 
-- For quality index `q=0..4`, base damage factor `1+0.05*q`, max durability factor `1+0.25*q`. Starting ranks `[0,1,1,2,3]`, caps `[5,5,5,6,7]`. No automatic oils or enchantments.
-- **Verified load order:** full `InventoryItem.Setup` calls `SetupStats`, then restores attachments, enchantments and caliber. `ItemStats.SerializedAttributeData()` emits active entries, but `LoadAttributesFromData()` restores only `Durability` (11) and `Experience` (13), clearing their modifier lists. Never encode quality as a synthetic item attribute. Preserve vanilla XP and current condition. Missing XP normally initializes to zero.
-- Postfix `ItemStats.SetBaseAttributes(InventoryItem)` after vanilla defaults, scoped to the bound item. Read the fresh `Damage` and `MaxDurability` bases via `GetBaseAttribute`, apply quality once via `SetAttributeBaseValue`, and let native condition initialization use that maximum. Restore saved current durability unchanged. Seed starting XP in `SetupStats` postfix only for a newly rolled item with no saved XP. `ChangeWeaponCaliber` calls `SetDamageAmountFromItem`; reapply just the damage factor to a fresh vanilla result when the method actually wrote damage. Test caliber, override-damage and pellet paths, equipment copies, oil removal and `LimitMaxDurabiliy` (installed spelling). Never scale `Weapon.GetDamage` again.
+- For enhancement tier `t=0..4` (Standard `0`, `+1` `1`, `+2` `2`, `+3` `3`, `+4` `4`), base damage factor `1+0.05*t`, max durability factor `1+0.25*t`. Starting ranks `[0,1,1,2,3]`, caps `[5,5,5,6,7]`. No automatic oils or enchantments.
+- **Verified load order:** full `InventoryItem.Setup` calls `SetupStats`, then restores attachments, enchantments and caliber. `ItemStats.SerializedAttributeData()` emits active entries, but `LoadAttributesFromData()` restores only `Durability` (11) and `Experience` (13), clearing their modifier lists. Never encode the enhancement tier as a synthetic item attribute. Preserve vanilla XP and current condition. Missing XP normally initializes to zero.
+- Postfix `ItemStats.SetBaseAttributes(InventoryItem)` after vanilla defaults, scoped to the bound item. Read the fresh `Damage` and `MaxDurability` bases via `GetBaseAttribute`, apply the enhancement tier once via `SetAttributeBaseValue`, and let native condition initialization use that maximum. Restore saved current durability unchanged. Seed starting XP in `SetupStats` postfix only for a newly rolled item with no saved XP. `ChangeWeaponCaliber` calls `SetDamageAmountFromItem`; reapply just the damage factor to a fresh vanilla result when the method actually wrote damage. Test caliber, override-damage and pellet paths, equipment copies, oil removal and `LimitMaxDurabiliy` (installed spelling). Never scale `Weapon.GetDamage` again.
 - Verified `InventoryItem.GetRankLevelProgress()` uses XP thresholds `0, 50, 125, 312.5, 781.25, 1953.125`. `GetRankLevel()` truncates progress. Seed `ItemAttributes.Experience` once at the starting threshold. **Proposed:** continue the existing ×2.5 curve to `4882.8125` and `12207.03125` total XP for ranks 6 and 7; playtest time-to-cap.
 - Patch three `InventoryItem` methods only for extended instances: `GetRankLevelProgress()` returns `rank + (xp - threshold[rank]) / (threshold[rank+1] - threshold[rank])` above rank 5, capped before indexing; `get_IsMaxRank()` uses `rank >= cap`; `GetRankLevelProgressNormalized()` returns 1 at cap and the fractional progress otherwise. Preserve vanilla behavior below rank 5. Both vanilla cap checks compare to exactly 5. `Weapon.IsMaxRank` delegates; `Npc.RegisterExpAttributionDamage`, `RegisterExpAttributionHits` and `DistributeExperience` consult it. Verify real kill XP past rank 5.
 - **Verified consumers:** `EmptyEnchantmentSlots()` subtracts enchantments from rank. `Paperdoll`, `ItemGrid` and item compatibility use the free-slot getter. `GetSerializedEnchantments()` allocates by list count; `SetupEnchantmentsFromData()` iterates the array length, then limits durability. `PlayerHUD.SetWeaponSlot` and `ItemDescription.Setup` use rank text and normalized progress; description rows are pooled and count empty slots by subtraction. No fixed five-entry limit appeared on those paths. Keep existing slot checks and inspect visual overflow live. `SacrificeStation.UpdateCombination` uses rank **at least** 5; preserve this separate vanilla requirement for Telia.
-- Display a separate NG+ quality label, rank/cap and bonuses using `ItemDescription.Setup(InventoryItem)` and instance-aware pickup/grid views. Do not globally recolor `ItemDefinition` or `LootManager.GetQualityDefinition`. Clear stale labels on UI reuse. Weapons of the same model can have different qualities.
+- Display the enhancement suffix, rank/cap and bonuses on the individual weapon instance: append ` +N` to its displayed name (`Long Gun +2`; Standard keeps the plain name) in `ItemDescription.Setup(InventoryItem)` and instance-aware pickup, grid, stash and equipped-HUD views. Add a tooltip line such as `Enhancement +2: +10% damage, +50% durability, starts at rank 1, max rank 5`. Do not rename/recolor `ItemDefinition`, its `displayName`, native `ItemQuality`, or `LootManager.GetQualityDefinition`; native rarity colors may still color the shared name text. Clear stale suffixes/tooltips on UI reuse. Weapons of the same model can have different enhancement tiers and suffixes.
 
 ## 8. Church configuration and compatibility
 
@@ -200,12 +214,12 @@ Create a fresh `NpcServicePanel` and `ChurchPanelModel` per visit. Use a two-col
  Enemy health     [-] 2/5 [+] +40% 2 | Rare loot chance       +40%
  Movement speed   [-] 1/3 [+] +10% 1 | Weapon XP              +40%
  Attack speed     [-] 2/3 [+] +20% 4 | --------------------------
- Enemy density    [-] 2/5 [+] +40% 2 | BLESSINGS
- Elite chance     [-] 1/3 [+]+10pp 1 | Common                 22.2%
- Reduced healing  [-] 1/5 [+] -10% 1 | Uncommon               32.2%
- Boss damage      [-] 1/4 [+] +25% 1 | Rare                   29.0%
- Boss health      [-] 1/4 [+] +25% 1 | Epic                   13.0%
-                                     | Legendary               3.6%
+ Enemy density    [-] 2/5 [+] +40% 2 | ENHANCEMENT CHANCES
+ Elite chance     [-] 1/3 [+]+10pp 1 | Standard               22.2%
+ Reduced healing  [-] 1/5 [+] -10% 1 | +1                     32.2%
+ Boss damage      [-] 1/4 [+] +25% 1 | +2                     29.0%
+ Boss health      [-] 1/4 [+] +25% 1 | +3                     13.0%
+                                     | +4                      3.6%
                                      | --------------------------
                                      | PROGRESSION   4/10 cleared
                                      | Reach 20 Sin to progress
@@ -218,7 +232,7 @@ Create a fresh `NpcServicePanel` and `ChurchPanelModel` per visit. Use a two-col
 - **Sin rows:** Display all nine modifiers in FDD order. Between minus and plus, draw one circle per available rank, filling allocated ranks, with numeric rank/max as shown above. Display the signed total effect and allocated Sin cost (`rank × cost`). Spell out percentage points for elite chance in its description. On hover or focus, explain the effect, per-rank cost and any disabled action.
 - **Controls:** Minus removes one rank and disables at zero. Plus adds one rank and disables at max rank, insufficient remaining Sin or an unavailable hook. Attack speed costs two Sin per rank: at 19/20 it cannot increase. Allow removing ranks from a configuration that has become unsupported.
 - **Passive bonuses:** Recompute the four live percentages from the draft using section 6. Format up to two decimal places, retaining values such as `+18.75%`. Show zero at zero Sin.
-- **Blessings:** Show all five probabilities in white, green, blue, purple and orange, with text labels and percentages even for unavailable qualities. Use section 7's distribution without drawing RNG. Display one decimal place when needed. Hover or keyboard focus reveals base damage, maximum durability, starting rank, maximum rank and extra enchantment slots from the same quality definition used by the weapon code. Example: **Legendary — +20% damage, +100% max durability, starts at rank 3, max rank 7, +2 unlockable slots**.
+- **Enhancement chances:** Show all five probabilities with the tier labels `Standard`, `+1`, `+2`, `+3` and `+4` (and their existing accent colors) and percentages even for unavailable tiers. Use section 7's distribution without drawing RNG. Display one decimal place when needed. Hover or keyboard focus reveals base damage, maximum durability, starting rank, maximum rank and extra enchantment slots from the same enhancement-tier definition used by the weapon code. Example: **+4 — +20% damage, +100% max durability, starts at rank 3, max rank 7, +2 unlockable slots**. The tooltip on an individual weapon uses its name and tier, for example `Long Gun +4`, and explains the same bonuses; `Standard` weapons have no name suffix and show vanilla stats.
 - **Progression summary:** Display confirmed clears, required Sin and the next tier. Below cap, explain that the draft earns rewards but cannot advance the checklist. At cap, indicate eligibility after Apply. At NG+8 show final-tier completion status and never offer NG+9.
 
 ### 8.3 Progression view
@@ -267,7 +281,7 @@ Create a fresh `NpcServicePanel` and `ChurchPanelModel` per visit. Use a two-col
 | Installed mod | Action |
 |---|---|
 | Dynamic Pressure 2.1.0 (`ryuka.sulfur.dynamicpressure`) | Enabled, `Heavy`, `BossHealthMultiplier=1`, `EliteMultiplier=1`. See section 8.7 for patch boundaries and stacking policy. |
-| RarityColors 1.0.0 (`ItemQualityDisplay.dll`) | Contains `Patch_ItemDescription_Setup`. Use a separate instance label and check for duplicate/conflicting color text; explain which label is NG+ quality. |
+| RarityColors 1.0.0 (`ItemQualityDisplay.dll`) | Contains `Patch_ItemDescription_Setup`. Keep native rarity color on the shared name; append the enhancement suffix to the individual weapon name and put bonus details in the tooltip. Check for duplicate/conflicting color text and make clear that the `+N` suffix is weapon enhancement, not native rarity. |
 | Enemy Health Bars 0.2.0 | Confirm correct current/max health at spawn and phase changes. |
 | SULFUR Mod Options 0.3.8 | Optional diagnostics/settings integration only. No expedition-time rank editing. |
 
@@ -294,7 +308,7 @@ Inspected `BepInEx/plugins/Pressure/Dynamic Pressure.dll`, SHA-256 prefix `CF57F
 
 ## 9. Developer tools and test infrastructure
 
-Provide guarded Church fixtures, simulated progression, quality sampling and diagnostic exports. Persist simulation changes only in the armed NG+ profile. See [Testing Guide.txt](Testing%20Guide.txt) for procedures and pass criteria.
+Provide guarded Church fixtures, simulated progression, enhancement sampling and diagnostic exports. Persist simulation changes only in the armed NG+ profile. See [Testing Guide.txt](Testing%20Guide.txt) for procedures and pass criteria.
 
 ### 9.1 Activation and isolation
 
@@ -322,8 +336,8 @@ Display slot index and generation, profile revision, tier (`0..8`), calculated c
 | Clear modifiers / Allocate maximum / Max selected rank / Set ranks | Use the production validator and commit path. Maximum fills the exact cap with valid ranks, accounting for attack speed cost. Reject invalid requests with a reason. Report missing hooks instead of granting free Sin. |
 | Reset areas / All except selected | Seed only the current tier's checklist from the canonical route map. Allow any outstanding area, including the Witch. Never change tier here. |
 | Complete selected area / Complete all | Build a synthetic campaign attempt from current settings; default selection to the last observed eligible area. Submit events to the real `ProgressionService` checks. Stop a batch on tier change. No direct tier increment or game achievement calls. |
-| Spawn test weapon / Set equipped rank | Choose eligible definition and quality, then use the normal binding/stat initialization path with a forced quality. Set XP to a valid threshold without reward multipliers. Reject unsupported items, over-cap ranks and reductions that would orphan enchantments. |
-| Simulate quality rolls | Choose Sin 0–40, seed and count (default 10,000). Use the production sampler with private RNG and no actual drops. Show expected and observed counts. Run in bounded batches, cancel on close. |
+| Spawn test weapon / Set equipped rank | Choose eligible definition and enhancement tier, then use the normal binding/stat initialization path with a forced tier. Set XP to a valid threshold without reward multipliers. Reject unsupported items, over-cap ranks and reductions that would orphan enchantments. |
+| Simulate enhancement rolls | Choose Sin 0–40, seed and count (default 10,000). Use the production sampler with private RNG and no actual drops. Show expected and observed counts for `Standard`, `+1`, `+2`, `+3` and `+4`. Run in bounded batches, cancel on close. |
 | Reset counters / Export diagnostics | Reset only telemetry. Export a redacted summary of current state, patch compatibility, counters, sample results and recent decisions. No raw saves, player identifiers or absolute user paths. |
 
 ### 9.3 Logging and measurements
@@ -331,7 +345,7 @@ Display slot index and generation, profile revision, tier (`0..8`), calculated c
 Use `BaseUnityPlugin.Logger` with a consistent `[NG+]` prefix. Keep startup version/patch status, save failures and disabled features visible normally. With developer logging enabled emit structured `key=value` events to the BepInEx log and a bounded in-memory history. Include session sequence, source (`native`, `simulation`, `fixture`), slot generation, revision, attempt, tier, Sin/cap and event-specific fields. Annotate profiles modified by fixtures separately from the origin of subsequent native events.
 
 - Log slot bind/unbind, completion evidence, departure/resume, extraction/death, raw transition IDs, outgoing area, eligibility, clear counts, tier changes, new cap, checklist reset and persistence success/failure. Distinguish an in-memory decision from a durable commit. Log rejected attempts with reason codes such as `below_cap`, `duplicate`, `stale_attempt`, `not_campaign`, `unmapped_area` and `not_armed`.
-- Collect per-area counts of eligible spawns, elites, packs, kills, drop opportunities, items by category, ammunition, repair kits, SULF amounts, XP and quality by source. Separate vanilla generation from reinforcements, and simulated observations from real ones. Sample pre/post damage, HP, movement, attack intervals, healing and weapon stats; log binding transfer/restore using short diagnostic IDs. Aggregate hot events and rate-limit repeated warnings.
+- Collect per-area counts of eligible spawns, elites, packs, kills, drop opportunities, items by category, ammunition, repair kits, SULF amounts, XP and enhancement tier by source. Separate vanilla generation from reinforcements, and simulated observations from real ones. Sample pre/post damage, HP, movement, attack intervals, healing and weapon stats; log binding transfer/restore using short diagnostic IDs. Aggregate hot events and rate-limit repeated warnings.
 - For the review cases also record mutation batch type/target/eligible/skips and before/after counts, observed save callback sequence and destination kind, binding path and generation match, XP threshold and free slots, modal open/dispose, boss modifier sources and HP fractions. Add test-only storage fakes for error-then-OK callbacks, null callbacks and interrupted writes; never induce real disk exhaustion.
 - Export timestamped JSON below `Paths.ConfigPath/SulfurNGPlus/diagnostics/`, outside save data. Include assembly fingerprints, registered Harmony owners, route map, active settings, sample sizes and RNG seed where applicable. Report export failures without interrupting play.
 
@@ -347,4 +361,4 @@ Example correlated events, with illustrative IDs and area count:
 
 Use `tests/SulfurNGPlus.Rules.Tests` with a .NET test runner, independent of Unity and the game install. Inject save storage, RNG, route catalogue and event sources. Provide synthetic profiles, delayed/failed writes and duplicate/reordered event fixtures. Use independent expected constants from the FDD. Add a local `tests/SulfurNGPlus.Compatibility.Tests` project using `SulfurDir` for signature, overload, iterator and IL match-count checks; never commit game binaries or personal saves.
 
-Deliver in order: rules and storage harness → read-only game probes → developer controls and progression → NPC and weapon round-trip prototypes → combat, loot and quality instrumentation → integration and release validation. A simulated pass establishes rule behavior only. Native area hooks, elite coverage, NPC behavior and extended-rank persistence require live evidence before release.
+Deliver in order: rules and storage harness → read-only game probes → developer controls and progression → NPC and weapon round-trip prototypes → combat, loot and enhancement instrumentation → integration and release validation. A simulated pass establishes rule behavior only. Native area hooks, elite coverage, NPC behavior and extended-rank persistence require live evidence before release.

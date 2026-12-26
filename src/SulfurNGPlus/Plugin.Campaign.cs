@@ -29,7 +29,7 @@ public sealed partial class Plugin
     }
 
     private CampaignSession NewSession(Profile current) =>
-        new(store, current, panel != null && enabledTools.Value, diagnostics.Record);
+        new(store, current, _ => ExpeditionHooksReady, diagnostics.Record);
 
     private bool BindCampaign(GameManager gm, SulfurSaveState save)
     {

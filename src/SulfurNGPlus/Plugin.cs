@@ -1,4 +1,4 @@
-using BepInEx;
+﻿using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using System;
@@ -6,13 +6,15 @@ using System.IO;
 using HarmonyLib;
 using PerfectRandom.Sulfur.Core;
 using PerfectRandom.Sulfur.Core.UI;
+using SulfurNGPlus.Combat;
 using SulfurNGPlus.Profiles;
+using SulfurNGPlus.Passives;
 using SulfurNGPlus.Rules;
 using UnityEngine;
 
 namespace SulfurNGPlus;
 
-[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.4.0")]
+[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.7.0")]
 [BepInProcess("Sulfur.exe")]
 [BepInDependency(NpcFramework, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency(Pressure, BepInDependency.DependencyFlags.SoftDependency)]
@@ -21,9 +23,24 @@ public sealed partial class Plugin : BaseUnityPlugin
     private const string NpcFramework = "chillvibes.sulfur.npcframework";
     private const string Pressure = "ryuka.sulfur.dynamicpressure";
     private static Plugin? instance;
+    internal static Plugin? Current => instance;
     private readonly Harmony hooks = new("sulfur.ngplus.core.profiles");
     private ProfileStore store = null!;
     private Diagnostics diagnostics = null!;
+    internal CombatRuntime CombatRuntime = null!;
+    internal RewardsRuntime RewardsRuntime = null!;
+    internal CampaignSession? RunningCampaign => campaign;
+    internal bool Ready => ready;
+    internal bool ExpeditionHooksReady =>
+        CombatRuntime != null && RewardsRuntime != null && CombatRuntime.Installed && RewardsRuntime.Installed;
+    internal void CombatLog(string message) => Logger.LogInfo("[NG+] " + message);
+    internal void CombatWarn(string message) => Logger.LogWarning("[NG+] " + message);
+    internal void CombatError(string message) => Logger.LogError("[NG+] " + message);
+    internal void CombatEvent(string message) => diagnostics?.Record(message);
+    internal void RewardLog(string message) => Logger.LogInfo("[NG+] " + message);
+    internal void RewardWarn(string message) => Logger.LogWarning("[NG+] " + message);
+    internal void RewardError(string message) => Logger.LogError("[NG+] " + message);
+    internal void RewardEvent(string message) => diagnostics?.Record(message);
     private ConfigEntry<bool> enabledTools = null!;
     private DebugPanel? panel;
     private SulfurSaveState? bound;
@@ -37,7 +54,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void Awake()
     {
-        Logger.LogInfo("[NG+] Phase 4: campaign progression. Sin effects are not enabled.");
+        Logger.LogInfo("[NG+] Phase 7: passive loot and weapon XP bonuses. Weapon quality is pending.");
         Logger.LogInfo($"[NG+] Rules: {SinSelection.Definitions.Count} modifiers, " +
             $"{SinSelection.MaxTier} tiers, {SinSelection.MaxSin} maximum Sin.");
         ReportPlugin(NpcFramework);
@@ -49,6 +66,15 @@ public sealed partial class Plugin : BaseUnityPlugin
         var root = Path.Combine(Paths.ConfigPath, "SulfurNGPlus");
         store = new ProfileStore(Path.Combine(root, "saves"));
         diagnostics = new Diagnostics(root, Logger, () => enabledTools.Value && verbose.Value);
+        CombatRuntime = new CombatRuntime(this);
+        RewardsRuntime = new RewardsRuntime(this);
+        diagnostics.ResetExtra = () =>
+        {
+            CombatRuntime.ResetTelemetry();
+            RewardsRuntime.ResetTelemetry();
+        };
+        diagnostics.ExtraExport = CombatRuntime.Snapshot;
+        diagnostics.RewardsExport = RewardsRuntime.Snapshot;
         var passed = GameProbe.Check(Paths.ManagedPath, diagnostics.Assembly,
             message => Logger.LogWarning($"[NG+] {message}"));
         Logger.LogInfo($"[NG+] Startup probe: {(passed ? "PASS" : "REVIEW REQUIRED")}");
@@ -65,6 +91,8 @@ public sealed partial class Plugin : BaseUnityPlugin
             hooks.Patch(AccessTools.Method(typeof(GameManager), "GoToMainMenu"),
                 prefix: Callback(nameof(Returning)));
             PatchCampaign();
+            CombatRuntime.Install();
+            RewardsRuntime.Install();
             if (enabledTools.Value)
             {
                 panel = new DebugPanel(toggle, diagnostics);
@@ -73,8 +101,9 @@ public sealed partial class Plugin : BaseUnityPlugin
                         prefix: Callback(nameof(CancelInput)));
             }
             ready = true;
-            Logger.LogInfo($"[NG+] Profile hooks ready. Developer mode={panel != null}");
-            Logger.LogInfo("[NG+] Campaign hooks ready. Positive Sin progression requires developer fixtures.");
+            Logger.LogInfo("[NG+] Profile hooks ready. Developer mode={panel != null}");
+            Logger.LogInfo($"[NG+] Campaign hooks ready. Expedition effects={(ExpeditionHooksReady ? "ready" : "unavailable")} " +
+                $"(combat={CombatRuntime.Installed}, rewards={RewardsRuntime.Installed}).");
         }
         catch (Exception e) { Stop(e); }
     }
@@ -148,6 +177,7 @@ public sealed partial class Plugin : BaseUnityPlugin
         }
         if (panel == null) return;
         if (!enabledTools.Value) { LeaveChurch(); panel.Close(); return; }
+        if (book != null) return;
         if (gm.IsPlayerAtChurch && campaign?.Active != null)
         {
             LeaveChurch();
@@ -169,6 +199,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void LeaveChurch()
     {
+        book?.Dispose();
         if (church) panel?.Leave();
         church = false;
     }
@@ -202,6 +233,8 @@ public sealed partial class Plugin : BaseUnityPlugin
         Logger.LogError($"[NG+] Profile tools disabled: {error.GetType().Name} in {error.TargetSite?.Name}. " +
             "Verify plugin versions and profile/backup files before restarting.");
         Unbind();
+        RewardsRuntime?.Uninstall();
+        CombatRuntime?.Uninstall();
         hooks.UnpatchSelf();
     }
 
@@ -209,6 +242,8 @@ public sealed partial class Plugin : BaseUnityPlugin
     {
         ready = false;
         Unbind();
+        RewardsRuntime?.Uninstall();
+        CombatRuntime?.Uninstall();
         hooks.UnpatchSelf();
         instance = null;
     }

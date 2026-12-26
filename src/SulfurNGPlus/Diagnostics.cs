@@ -20,6 +20,9 @@ internal sealed class Diagnostics
     private readonly Dictionary<string, int> counters = new();
     private Profile? profile;
     public Expedition? Attempt { get; set; }
+    public Action? ResetExtra { get; set; }
+    public Func<object?>? ExtraExport { get; set; }
+    public Func<object?>? RewardsExport { get; set; }
     private long sequence;
 
     public Diagnostics(string root, ManualLogSource logger, Func<bool> verbose)
@@ -39,6 +42,7 @@ internal sealed class Diagnostics
     {
         history.Clear();
         counters.Clear();
+        ResetExtra?.Invoke();
         profile = current;
         Record("event=bind source=native");
     }
@@ -51,7 +55,11 @@ internal sealed class Diagnostics
     }
 
     public void UpdateProfile(Profile current) => profile = current;
-    public void Reset() => counters.Clear();
+    public void Reset()
+    {
+        counters.Clear();
+        ResetExtra?.Invoke();
+    }
 
     public void Record(string message)
     {
@@ -90,6 +98,8 @@ internal sealed class Diagnostics
             assemblies, counters, history,
             owners = Harmony.GetAllPatchedMethods().SelectMany(m => Harmony.GetPatchInfo(m).Owners)
                 .Distinct().OrderBy(name => name).ToArray(),
+            combat = ExtraExport?.Invoke(),
+            rewards = RewardsExport?.Invoke(),
             sample = sample == null ? null : new
             {
                 sample.Seed, sample.Total, sample.Done, sample.Rewards.Sin,

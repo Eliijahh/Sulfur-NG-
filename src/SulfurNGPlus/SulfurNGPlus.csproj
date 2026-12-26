@@ -8,6 +8,11 @@
     <Reference Include="0Harmony" HintPath="$(BepInExCore)\0Harmony.dll" Private="false" />
     <Reference Include="PerfectRandom.Sulfur.Core" HintPath="$(ManagedDir)\PerfectRandom.Sulfur.Core.dll" Private="false" />
     <Reference Include="PerfectRandom.Sulfur.Gameplay" HintPath="$(ManagedDir)\PerfectRandom.Sulfur.Gameplay.dll" Private="false" />
+    <Reference Include="PerfectRandom.Sulfur.LevelGeneration" HintPath="$(ManagedDir)\PerfectRandom.Sulfur.LevelGeneration.dll" Private="false" />
+    <Reference Include="Unity.Mathematics" HintPath="$(ManagedDir)\Unity.Mathematics.dll" Private="false" />
+    <Reference Include="Knackelibang.MakerGraph" HintPath="$(ManagedDir)\Knackelibang.MakerGraph.dll" Private="false" />
+    <Reference Include="XNode" HintPath="$(ManagedDir)\XNode.dll" Private="false" />
+    <Reference Include="UnityEngine.AnimationModule" HintPath="$(ManagedDir)\UnityEngine.AnimationModule.dll" Private="false" />
     <Reference Include="Newtonsoft.Json" HintPath="$(ManagedDir)\Newtonsoft.Json.dll" Private="false" />
     <Reference Include="UnityEngine.IMGUIModule" HintPath="$(ManagedDir)\UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(ManagedDir)\UnityEngine.TextRenderingModule.dll" Private="false" />

@@ -16,7 +16,7 @@ public sealed class CampaignTests : IDisposable
 
     public CampaignTests() => store = new ProfileStore(root);
     public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
-    private CampaignSession Load(bool testing = true) => new(store, store.Open(1), testing, events.Add);
+    private CampaignSession Load(bool hooksReady = true) => new(store, store.Open(1), _ => hooksReady, events.Add);
 
     private CampaignSession Seed(int tier, int sin, Area? remaining = null)
     {
@@ -118,11 +118,36 @@ public sealed class CampaignTests : IDisposable
         Assert.Equal(new[] { Area.Caves }, store.Open(1).Progress.Cleared);
     }
 
+    [Theory]
+    [InlineData(Modifier.EnemyDamage)]
+    [InlineData(Modifier.EnemyHealth)]
+    [InlineData(Modifier.MovementSpeed)]
+    [InlineData(Modifier.AttackSpeed)]
+    [InlineData(Modifier.Density)]
+    [InlineData(Modifier.EliteChance)]
+    [InlineData(Modifier.ReducedHealing)]
+    [InlineData(Modifier.BossDamage)]
+    [InlineData(Modifier.BossHealth)]
+    public void AnyUnavailableRankBlocksDeparture(Modifier missing)
+    {
+        var initial = store.Open(1);
+        var ranks = new int[9];
+        ranks[(int)missing] = 1;
+        store.Commit(initial, new Progression(initial.Progress.SlotGeneration, new SinSelection(1, ranks)), true);
+        var blocked = new CampaignSession(store, store.Open(1), id => id != missing, events.Add);
+        Assert.False(blocked.Start(Caves, 0, true));
+        Assert.Null(blocked.Active);
+        Assert.Contains(events, e => e.Contains("inactive_modifier") && e.Contains(missing.ToString()));
+        var allowed = Load();
+        Assert.True(allowed.Start(Caves, 0, true));
+    }
+
     [Fact]
-    public void LowerSinAndDeveloperDisabledCannotAdvance()
+    public void LowerSinAndUnavailableHooksCannotAdvance()
     {
         var s = Seed(3, 14, Area.Caves);
         Assert.False(Load(false).Start(Caves, 0, true));
+        Assert.Contains(events, e => e.Contains("inactive_modifier"));
         s.Start(Caves, 0, true);
         s.BeginExit(Caves, 0);
         Assert.Equal(ClearResult.BelowCap, s.FinishExit(Caves, 1));

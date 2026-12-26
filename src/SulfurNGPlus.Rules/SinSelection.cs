@@ -75,7 +75,8 @@ public sealed class SinSelection
     public double DamageFactor(bool boss) => Factor(boss ? Modifier.BossDamage : Modifier.EnemyDamage);
     public double HealthFactor(bool boss) => Factor(boss ? Modifier.BossHealth : Modifier.EnemyHealth);
     public double MovementFactor => Factor(Modifier.MovementSpeed);
-    public double AttackDelayFactor => 1 / Factor(Modifier.AttackSpeed);
+    public double AttackSpeedFactor => Factor(Modifier.AttackSpeed);
+    public double AttackDelayFactor => 1 / AttackSpeedFactor;
     public double DensityFactor => Factor(Modifier.Density);
     public double HealingFactor => Factor(Modifier.ReducedHealing);
 

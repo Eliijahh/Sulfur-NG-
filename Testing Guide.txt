@@ -1,10 +1,14 @@
 SULFUR NG+ — TESTING GUIDE
 ==========================
 
-Use Development Status.md for installed features and verified results.
-Phase 4 live checks require disposable saves. NPC and combat checks come later.
+Status: Phase 7 adds passive item-drop, SULF, rare-loot and weapon-XP bonuses
+behind a fail-closed reward hook group. Combat/reward behavior has only
+offline verification so far. Weapon enhancement tiers, item identity and
+extended ranks are still pending Phase 8. The Book allows normal positive-Sin configuration
+only when both combat and reward hooks are ready; the F6 TEST banner remains
+an optional disposable-save marker.
 
-PHASE 4 BUILD AND SMOKE CHECK (no save required)
+PHASE 7 BUILD AND SMOKE CHECK (no save required)
 ------------------------------------------------
 
 From Windows PowerShell in the project root:
@@ -13,28 +17,59 @@ From Windows PowerShell in the project root:
 
 This uses the local SDK at %LOCALAPPDATA%\SulfurNGPlus\dotnet if available,
 otherwise dotnet on PATH. Override the Steam location with -SulfurDir "path".
-Expect passing rules tests, BepInEx discovery of sulfur.ngplus.core, 4/4 Core, 1/1 Gameplay and
-2/2 LevelGeneration entry points plus rejection of a missing game directory.
-Check 7 profile/input and 8 campaign hook signatures and 4 IL sequences.
-The output is staged under artifacts\BepInEx\plugins\SulfurNGPlus.
+Expect 263 passing tests, BepInEx discovery of core 0.7.0 and NPC adapter
+0.7.0, matching hard dependencies, the real NPC Framework manifest reader
+accepting the Penitent pack and its two transparent PNGs, 4/4 Core, 1/1
+Gameplay and 2/2 LevelGeneration entry points, and rejection of missing game
+assemblies. Check 7 profile/input, 8 campaign, 5 combat and 5 reward hook
+signatures, 8 IL sequences and the transpiler fixtures. The output is staged
+under artifacts\BepInEx\plugins\SulfurNGPlus and
+artifacts\BepInEx\plugins\NpcFramework\Characters\Penitent.
 
 To install a verified build with SULFUR closed, run .\build.ps1 -Install.
 Launch normally, stop at the title screen and open BepInEx\LogOutput.log.
-Check for "Phase 4: campaign progression", "Profile hooks ready", "Campaign
-hooks ready", "Rules: 9 modifiers, 8 tiers, 40 maximum Sin",
-the NPC Framework and Dynamic Pressure
-registration reports, and "Startup probe: PASS". No slot selection is needed.
-The offline check does not run Unity's Awake. If the log shows REVIEW REQUIRED,
-compare build fingerprints before updating the expected values. To remove
-this phase, close SULFUR and remove SulfurNGPlus.dll and SulfurNGPlus.Rules.dll
-from BepInEx\plugins\SulfurNGPlus.
+Check for "Phase 7: passive loot and weapon XP bonuses", "Profile hooks
+ready", "Campaign hooks ready. Expedition effects=ready (combat=True,
+rewards=True).", "combat_hooks_ready source=native modifiers=9",
+"rewards_hooks_ready source=native passive=4 itemDrop sulf rareLoot weaponXp",
+"adapter_registered sulfur.ngplus.penance", "Rules: 9 modifiers, 8 tiers,
+40 maximum Sin", the NPC Framework registration report and "Startup probe:
+PASS". A fresh log should also contain framework READY and PACK lines for
+sulfur.ngplus.penitent. The old log predates this build. The offline check
+does not run Unity's Awake, Harmony binding on Mono, combat/reward hooks or
+the NPC handoff.
+If the log reports "Expedition effects=unavailable", look for
+"combat_hook_error hook=install" or "reward_hook_error hook=install" and fix
+the compatibility issue before testing. In that state the Book disables rank
+increases but allows removing saved ranks; a departure with any positive rank
+is rejected with inactive_modifier. If the log shows REVIEW REQUIRED, compare
+build fingerprints before updating expected values.
+To remove this phase, close SULFUR and remove SulfurNGPlus.dll,
+SulfurNGPlus.Npc.dll and SulfurNGPlus.Rules.dll from
+BepInEx\plugins\SulfurNGPlus. Remove BepInEx\plugins\NpcFramework\Characters\
+Penitent to remove the character. Preserve or remove BepInEx\config\
+SulfurNGPlus only after deciding whether to keep your profiles and backups.
 
-First live check: use a disposable save and follow section 1 below. In the
-Church, arm the slot, simulate Mark vanilla clear, allocate maximum Sin and
-complete Caves. Close with Escape. Reload and verify NG+1, 5/5 Sin, Caves
-credited and TEST disarmed. Confirm a different slot has independent settings.
-Verify F6 outside Church shows only a read-only overlay. Check movement,
-cursor and pause after closing. Export diagnostics before switching slots.
+First live check: use a disposable save and follow section 1 and U01-U06
+below. In the Church, arm the slot, simulate Mark vanilla clear, allocate
+maximum Sin and complete Caves. Close with Escape. Reload and verify NG+1,
+5/5 Sin, Caves credited and TEST disarmed. Confirm a different slot has
+independent settings. Verify F6 outside Church shows only a read-only
+overlay. Check movement, cursor and pause after closing. Export diagnostics
+before switching slots.
+
+Book of Penance check: on a disposable unlocked slot with expedition hooks
+ready, interact with The Penitent without arming F6. Rank increases and Apply
+should be available; TEST is absent unless you also armed the slot. Verify the
+draft leaves the saved profile unchanged until Apply, Cancel/Escape discards,
+and Apply closes the panel and returns control to the Church. Then test
+C01-C05 below in a complete expedition; use Reset counters and Export
+diagnostics between controlled runs so the combat section records each
+effect's last before/after sample and call count. For rewards, use the same
+controlled approach for L01: reset counters, trigger one controlled event,
+export and inspect the "rewards" section (factors, counters and samples).
+If either hook group failed to install, expect rank increases disabled and
+removal of saved ranks still possible. Do not use F6 while the Book is open.
 
 Profiles are local: BepInEx\config\SulfurNGPlus\saves\slot-N.json. The .bak
 holds the preceding successful revision. On corruption, close SULFUR, preserve
@@ -85,9 +120,16 @@ From PowerShell in the project root, run only the rules suite without Unity:
 
    & "$env:LOCALAPPDATA\SulfurNGPlus\dotnet\dotnet.exe" test tests/SulfurNGPlus.Rules.Tests -c Release --logger trx
 
-Phase 4 covers A01-A03, profile storage and failed replacement in A04, numeric
-weapon rules in A05 and native quota arithmetic in A09. Offline tests do not
-exercise live callbacks, native save generations or Unity menu behavior.
+Phase 7 covers A01-A03, profile storage and failed replacement in A04, numeric
+weapon rules in A05, native quota arithmetic in A09, 11 Church panel model
+tests, 15 CombatMath cases, nine unavailable-modifier cases, two synthetic
+density-transpiler fixtures, 33 RewardMath cases (including all 41 Sin totals,
+caps, extra-draw expectations, stochastic coin rounding, rare thresholds and
+XP) and two synthetic loot transpiler fixtures. Offline smoke checks cover
+the exact hook signatures, one main loot roll, one rare-ticket roll, the
+density rounding sequence and native mutation quota. Offline tests do not
+exercise live Harmony binding, callbacks, native save generations, the NPC
+Framework handoff, combat/reward values or Unity rendering and input.
 
 For the full suite once the compatibility project exists and SDK is on PATH:
 
@@ -102,18 +144,21 @@ The automated suites must cover:
  A01  All nine rank minima/maxima, negative and oversized ranks, unsupported
       modifiers, two-point attack speed and the 40-point total. Check every
       selectable Sin total against each tier in the matrix below.
- A02  Compare four bonuses and five quality probabilities against the FDD for
-      every milestone. Check all 41 Sin totals: sums 100%, no negative weights,
-      correct interpolation, boundary rolls and no bonus RNG at zero.
+ A02  Compare four bonuses and five enhancement-tier probabilities against the FDD for
+      every milestone. Use the labels Standard, +1, +2, +3 and +4. Check all
+      41 Sin totals: sums 100%, no negative weights, correct interpolation,
+      boundary rolls and no bonus RNG at zero.
  A03  Replay first clear, every area last, two orders, duplicate and stale
       callbacks, alias routes, missing areas, lower Sin, early exits, death,
       resume, overlapping completion signals and tier-8 saturation.
  A04  Switch slots, delete/reuse one, reload and restore backups. Inject failed
       writes, out-of-order callbacks, malformed records and mismatched save
       generations. Verify no cross-slot commit or silent loss of the good copy.
- A05  Test all quality stat factors, starting XP/rank, each threshold just
+ A05  Test all enhancement stat factors, starting XP/rank, each threshold just
       below/at/above, maximum rank, free slots, saved damage and durability,
-      idempotent rebuilds, and rejection of unsafe rank reductions.
+      idempotent rebuilds, and rejection of unsafe rank reductions. Check the
+      numeric tier persists and the displayed weapon name uses the instance
+      suffix (`Weapon Name +N`, or no suffix for Standard).
  A06  Check all required game methods, overloads, framework API and iterator
       patch match counts. Feed an incompatible fixture to verify safe shutdown
       of the affected feature and a useful diagnostic.
@@ -228,9 +273,11 @@ avoid using simulated clears to finish a native test.
       controller input. Check narrow and wide windows, scrolling, focus,
       tooltips and cursor/pause release on close and scene change.
  U02  At NG+4 enter ranks 3,2,1,2,2,1,1,1,1 in FDD order. Expect 16/20,
-      +60/+80/+40/+40 percent bonuses, and quality probabilities
-      22.2/32.2/29.0/13.0/3.6 percent. Verify warning below cap, eligibility
-      at cap and no NG+9 prompt. Compare all quality tooltips with the FDD.
+      +60/+80/+40/+40 percent bonuses, and enhancement chances Standard/+1/+2/+3/+4
+      of 22.2/32.2/29.0/13.0/3.6 percent. Verify warning below cap, eligibility
+      at cap and no NG+9 prompt. Compare all enhancement-chance labels and
+      weapon tooltips with the FDD, including `Name +N` examples and a plain
+      Standard name.
  U03  Open Progression, then Back. Draft and focus survive. Reset then Cancel:
       old settings survive. Apply twice quickly: one commit. Reload. Verify
       Escape from either view discards edits. Failed write retains old values.
@@ -261,6 +308,14 @@ avoid using simulated clears to finish a native test.
 6. COMBAT AND SPAWNS
 --------------------
 
+Before C01: Phases 6 and 7 have offline checks only. None of C01-C05, D01-D04
+or L01-L04 below has been run in game. Export diagnostics after each controlled
+run and inspect the "combat" section: supported hooks, activeSnapshotSin,
+per-effect "samples" with count/LastBefore/LastAfter, "elite" counters and the
+Pressure block. Use Reset counters between runs. A missing effect's sample may
+mean rank zero, an excluded target, or a hook error; check the log for
+combat_hook_error or reward_hook_error.
+
  C01  On a test tier 8 save reset counters and run a zero-Sin baseline. Keep
       weapon, gear, enemy type, hit location, distance and area comparable.
       Repeat with each modifier alone at rank 1 and maximum, then all at 40.
@@ -290,8 +345,18 @@ avoid using simulated clears to finish a native test.
       rank zero. Verify visibly mutated enemies match the logged interpretation
       and record any enemy type that should be excluded.
 
-7. PASSIVE REWARDS AND WEAPON QUALITY
--------------------------------------
+7. PASSIVE REWARDS AND WEAPON ENHANCEMENT
+-----------------------------------------
+
+Phase 7 reward hooks now exist, but only offline checks have run. For L01,
+use Reset counters before each controlled event and inspect the export's
+"rewards" block: installed, activeSnapshotSin, factors, counters and samples
+(item_drop_chance, sulf_amount, rare_loot_chance, weapon_xp) with last
+before/after values. Item-drop before is the saturated native chance and
+after is the uncapped target; extraItemDraws and weaponXpBonusAdded are
+counters, not individual drops. Check reward_hook_error in the log if no
+sample appears. Weapon enhancement tiers, identity and extended ranks in
+W01-W10 are still pending Phase 8.
 
  L01  At 0, 5, 20 and 40 Sin compare controlled kill, breakable, chest and XP
       events against the FDD. Record eligible opportunities, probabilities,
@@ -300,16 +365,18 @@ avoid using simulated clears to finish a native test.
       Account for probability caps and stochastic rounding. Compare per event,
       not total loot from more enemies. Check ammo, repair kits, disabled drops,
       prices, repairs, sales and refunds. No doubled coin or XP path.
- L02  Use Simulate quality rolls with seed 42 and 10,000 rolls for every
+ L02  Use Simulate enhancement rolls with seed 42 and 10,000 rolls for every
       milestone plus 1, 16 and 39 Sin. Repeat the seed to confirm reproducibility.
-      Impossible tiers must never appear. For each nonzero probability p in
+      Display and verify Standard, +1, +2, +3 and +4; impossible tiers must
+      never appear. For each nonzero probability p in
       decimal form flag counts differing from 10000*p by more than
       5*sqrt(10000*p*(1-p)) for investigation. Check exact boundary tests too.
       Simulation must leave inventory, campaign RNG and real counters unchanged.
  L03  Observe real weapon drops from enemies, bosses and randomized chests.
       Confirm one roll per eligible new gun. Check proposed exclusions: vendors,
       scripted rewards, starter items, player drops and restored weapons.
-      Lower Sin and re-pick a gun: its original quality stays unchanged.
+      Lower Sin and re-pick a gun: its original enhancement tier and `+N` name
+      suffix stay unchanged.
  L04  Play normal expeditions after a death. Record weapons found, ammo spent,
       ammo recovered, SULF earned, repairs, breakages and time to rebuild.
       Report frustration or trivialization separately from calculation errors.
@@ -317,53 +384,69 @@ avoid using simulated clears to finish a native test.
 8. WEAPONS, SAVES AND COMPATIBILITY
 -----------------------------------
 
- W01  Spawn the same eligible gun in all five qualities. Compare clean base
-      damage and max durability with Common. Check the following in order:
+ W01  Spawn the same eligible gun in all five enhancement tiers. Compare
+      clean base damage and max durability with Standard. Check the following
+      in order:
 
-      Quality       Damage   Durability   Start   Cap   Extra slots at cap
-      Common        +0%      +0%            0      5          0
-      Uncommon      +5%      +25%           1      5          0
-      Rare          +10%     +50%           1      5          0
-      Epic          +15%     +75%           2      6          1
-      Legendary     +20%     +100%          3      7          2
+      Tier label    Damage   Durability   Start   Cap   Extra slots at cap
+      Standard      +0%      +0%            0      5          0
+      +1            +5%      +25%           1      5          0
+      +2            +10%     +50%           1      5          0
+      +3            +15%     +75%           2      6          1
+      +4            +20%     +100%          3      7          2
+
+      Verify instance naming on pickups, inventory, stash, equipped HUD and
+      tooltips: Standard shows only the plain weapon name; tiers 1-4 append
+      ` +1` through ` +4` to that individual weapon's name (`Weapon Name +2`).
+      Native loot rarity remains separate: its label/color still describes the
+      shared item rarity, and only the suffix changes with enhancement. Tooltips
+      explain the bonuses, for example `Enhancement +2: +10% damage, +50%
+      durability, starts at rank 1, max rank 5`. Confirm the shared
+      ItemDefinition name is unchanged for other copies.
 
  W02  Set equipped rank below each cap and earn the last rank normally. Verify
       XP bar, tooltip, rank-up and slot count. Apply six/seven compatible
-      enchantments to Epic/Legendary. Reject excess, illegal combinations and
+      enchantments to +3/+4 weapons. Reject excess, illegal combinations and
       unsafe rank reductions. Test a shotgun and an unusual projectile weapon.
  W03  Damage and repair weapons, add/remove oils, change equipment and switch
       to zero Sin. No free repairs, duplicated bonuses or lost enchantments.
-      Swap two identical models of different quality across inventory/stash,
-      reload twice, drop/recover, test insurance and supported buyback. Check
-      rank, XP, ammo, current condition and attachments stay with each copy.
+      Swap two identical models of different enhancement tiers across
+      inventory/stash, reload twice, drop/recover, test insurance and supported
+      buyback. Check rank, XP, ammo, current condition, enhancement tier,
+      displayed `+N` suffix and attachments stay with each copy.
  W04  Restore a matched test backup. With a separate copy test missing/corrupt
       sidecar and mismatched generations. Expect warning and safe recovery,
       never silent reassignment. Do not save valuable extended-rank weapons
       without the plugin. Verify downgrade on disposable copies before release.
  W05  Repeat representative tests with Dynamic Pressure, RarityColors, Enemy
       Health Bars and Mod Options enabled. Check reinforcement counts separately,
-      boss health bars, stale/duplicate labels, hotkeys and Harmony conflicts.
+      boss health bars, stale/duplicate labels and tooltips, native rarity
+      color versus the appended `+N` suffix, hotkeys and Harmony conflicts.
 
  W06  Pickup and drop identity:
-      a. Find a fresh eligible gun with a full backpack. Record its short ID
-         and quality. Fail pickup twice, free space and pick it up. Expect the
-         original roll, one binding and no extra item. Repeat into an empty
-         equipment slot. Confirm a fresh gun retained native null-data behavior.
+      a. Find a fresh eligible gun with a full backpack. Record its short ID,
+         enhancement tier and displayed name suffix. Fail pickup twice, free
+         space and pick it up. Expect the original roll, one binding and no
+         extra item. Repeat into an empty equipment slot. Confirm a fresh gun
+         retained native null-data behavior.
       b. Manually drop and pick up the gun twice. Observe the DropFromPlayer
          transfer even when GetSerialized was never called. Check ID, condition,
-         attachments, caliber, rank and quality. Repeat with a second copy.
-      c. Generate two guns of the same model with different quality. Equalize
-         rank, ammo, current durability and attachments. Swap grid positions
-         and containers, saving and restarting between moves. Compare each ID
-         against its last recorded location. Reused pickups must lose old IDs.
+         attachments, caliber, rank, enhancement tier and displayed `+N` suffix.
+         Repeat with a second copy.
+      c. Generate two guns of the same model with different enhancement tiers.
+         Equalize rank, ammo, current durability and attachments. Swap grid
+         positions and containers, saving and restarting between moves. Compare
+         each ID and `Name +N` suffix against its last recorded location. Reused
+         pickups must lose old IDs.
 
  W07  Insure two bound guns using native rules. On disposable runs test death
       while carrying one and death after dropping the other, if eligible.
       Check which weapons vanilla actually puts in INSURED_ITEMS. Restart and
       collect each returned gun from the Church. Expect original identity,
-      no new quality roll and native insurance consumption. Sell another gun
+      no new enhancement roll and native insurance consumption. Sell another gun
       and buy it back before stock refresh; test again after reloading if the
-      vendor retains it. Other stock must never inherit its quality.
+      vendor retains it. Other stock must never inherit its enhancement tier or
+      `+N` suffix.
 
  W08  PC save recovery. Use paired copies of native and mod files. Under
       Application.persistentDataPath identify Sulfur_SaveSlot_{slot}.sss and
@@ -376,11 +459,12 @@ avoid using simulated clears to finish a native test.
       interrupted-write fixture to check failure between native and sidecar
       commits. Restore the known pair with the game closed before continuing.
 
- W09  Extended rank progression. Set Epic and Legendary to rank 5, then earn
+ W09  Extended rank progression. Set +3 and +4 weapons to rank 5, then earn
       XP through real kills. Check XP attribution, HUD bar, tooltip and free
       slots before/after each threshold. Proposed total XP: rank 5 = 1953.125,
-      rank 6 = 4882.8125, rank 7 = 12207.03125. Epic stops at 6; Legendary
-      continues to 7; Common/Uncommon/Rare stop at 5. At cap expect a full bar.
+      rank 6 = 4882.8125, rank 7 = 12207.03125. +3 stops at 6; +4 continues
+      to 7; Standard, +1 and +2 stop at 5. At cap expect a full bar. Keep the
+      `Name +N` suffix visible and correct at each rank.
       Equip compatible oils at 6/7 through both grid and paperdoll. Save and
       reload; inspect the last enchantment, scrolling, tooltip reuse and HUD.
       At Telia check rank eligibility below 5 and at 5/6/7 with otherwise
@@ -389,7 +473,7 @@ avoid using simulated clears to finish a native test.
  W10  Stat reconstruction. Compare starting XP of a fresh gun with reloading a
       partially levelled one. Record base damage, max and current durability.
       Change caliber and change back where supported, add/remove a compatible
-      oil, equip/unequip and reload three times. Expect one quality factor at
+      oil, equip/unequip and reload three times. Expect one enhancement factor at
       each step, no XP reseeding and no free repair. Confirm behavior for fixed
       damage and multi-pellet weapons. Compare condition against the native
       clamp after restoring durability-affecting enchantments.

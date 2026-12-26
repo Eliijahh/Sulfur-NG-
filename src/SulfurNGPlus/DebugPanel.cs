@@ -32,6 +32,14 @@ internal sealed class DebugPanel
     private QualitySample? sample;
     private bool sampling;
     public Profile? Current => visit?.Current;
+    public bool IsOpen => owner != null;
+    public bool Armed => visit?.Armed == true;
+
+    public void Refresh(Profile profile)
+    {
+        visit?.Refresh(profile);
+        draft = profile.Progress.Selection.Ranks.ToArray();
+    }
 
     public DebugPanel(ConfigEntry<KeyboardShortcut> shortcut, Diagnostics log)
     {
@@ -213,7 +221,7 @@ internal sealed class DebugPanel
             Label($"NG+{state.Tier}     Sin {state.Selection.Sin}/{state.Selection.Cap}     " +
                 $"Areas {state.Cleared.Count}/{Progression.RequiredAreas.Count}     {environment}     " +
                 $"Save: {visit.LastSave}     {(p.TestModified ? "TEST DATA" : "")}");
-            Label("Campaign tracking active. TEST ranks can earn area credit. Sin effects and rewards are pending.");
+            Label("Expedition hooks active: combat and passive loot/XP bonuses. Weapon quality and extended ranks are pending.");
             if (visit.Closed)
             {
                 Label("Editing disabled. Reload this slot before continuing.");

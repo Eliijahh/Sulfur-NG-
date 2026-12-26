@@ -50,28 +50,30 @@ Every active Sin point increases loot, currency and weapon experience.
 
 - All bonuses are relative increases.
 - Item drops include ammunition and repair kits.
-- Rare loot bonuses are independent of weapon quality rolls.
+- Rare loot bonuses are independent of weapon enhancement rolls.
 - Weapon degradation, repair costs and merchant prices remain unchanged.
 
 ---
 
-## 3. Blessings — Weapon quality
+## 3. Weapon enhancement
 
-Five weapon quality tiers improve base characteristics, starting rank and customization potential.
+Five weapon enhancement tiers improve base characteristics, starting rank and customization potential. The tiers are shown as `Standard`, `+1`, `+2`, `+3` and `+4`. An enhanced weapon appends its tier directly to its name, for example `Long Gun +2`. A Standard weapon keeps its plain name, for example `Long Gun`.
 
-### Quality bonuses
+The suffix belongs to the individual weapon instance. It does not change the shared weapon definition's name or the game's native loot-rarity label.
 
-| Quality | Base damage | Max durability | Starting rank | Max rank | Extra slots |
+### Enhancement bonuses
+
+| Tier | Base damage | Max durability | Starting rank | Max rank | Extra slots |
 |---|---:|---:|---:|---:|---:|
-| ⚪ Common | — | — | 0 | 5 | — |
-| 🟢 Uncommon | +5% | +25% | 1 | 5 | — |
-| 🔵 Rare | +10% | +50% | 1 | 5 | — |
-| 🟣 Epic | +15% | +75% | 2 | 6 | +1 |
-| 🟠 Legendary | +20% | +100% | 3 | 7 | +2 |
+| Standard | — | — | 0 | 5 | — |
+| +1 | +5% | +25% | 1 | 5 | — |
+| +2 | +10% | +50% | 1 | 5 | — |
+| +3 | +15% | +75% | 2 | 6 | +1 |
+| +4 | +20% | +100% | 3 | 7 | +2 |
 
-### Weapon quality drop chances
+### Weapon enhancement drop chances
 
-| Difficulty | Sin | ⚪ Common | 🟢 Uncommon | 🔵 Rare | 🟣 Epic | 🟠 Legendary |
+| Difficulty | Sin | Standard | +1 | +2 | +3 | +4 |
 |---|---:|---:|---:|---:|---:|---:|
 | Normal | 0 | 100% | — | — | — | — |
 | NG+1 | 5 | 50% | 35% | 15% | — | — |
@@ -83,9 +85,11 @@ Five weapon quality tiers improve base characteristics, starting rank and custom
 | NG+7 | 35 | 5% | 14% | 37% | 28% | 16% |
 | NG+8 | 40 | 3% | 10% | 37% | 30% | 20% |
 
-### Quality rules
+### Enhancement rules
 
-- Quality is randomly determined upon dropping and remains permanent.
+- The enhancement tier is randomly determined when a newly generated eligible weapon drops and remains permanent.
+- The displayed tier suffix is part of the individual weapon instance's name: `Weapon Name +1` through `Weapon Name +4`. Standard weapons display no suffix.
+- Native loot rarity and the NG+ enhancement tier are independent; changing one does not change the other.
 - Starting rank determines immediately available enchantment slots.
 - Additional slots are unlocked through weapon XP at ranks 6 and 7.
 - Weapons remain fully customizable, without pre-applied oils or enchantments.
@@ -129,5 +133,5 @@ Each tier increases the maximum selectable Sin by 5. Unlocking the next tier req
 - Inventory, storage and character progression are preserved.
 - Vanilla difficulty settings and death penalties remain unchanged.
 - Zero Sin restores vanilla difficulty and drop rates.
-- Acquired weapons retain their quality regardless of active Sin.
+- Acquired weapons retain their enhancement tier and name suffix regardless of active Sin.
 - Endless Mode is excluded from the initial release.

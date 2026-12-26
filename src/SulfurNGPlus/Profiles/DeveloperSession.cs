@@ -36,6 +36,13 @@ internal sealed class DeveloperSession
 
     public void Disarm() => Armed = false;
 
+    public void Refresh(Profile profile)
+    {
+        if (profile.Slot != Current.Slot || profile.Progress.SlotGeneration != Current.Progress.SlotGeneration)
+            throw new InvalidOperationException("Different slot.");
+        Current = profile;
+    }
+
     public void Close()
     {
         closed = true;

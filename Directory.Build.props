@@ -3,7 +3,7 @@
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.4.0</Version>
+    <Version>0.7.0</Version>
     <SulfurDir Condition="'$(SulfurDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\SULFUR</SulfurDir>
     <ManagedDir>$(SulfurDir)\Sulfur_Data\Managed</ManagedDir>
     <BepInExCore>$(SulfurDir)\BepInEx\core</BepInExCore>

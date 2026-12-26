@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sulfur.ngplus.penitent",
+  "name": "The Penitent",
+  "sprite": "penitent.png",
+  "height": 1.95,
+  "pivotX": 0.5,
+  "spawnByDefault": true,
+  "standard": [-9.12, 7.37, -30.19],
+  "christmas": [-9.12, 7.37, -30.19],
+  "greeting": "I keep the book. When the Witch falls, you may write your own penance.",
+  "service": "sulfur.ngplus.penance",
+  "serviceLabel": "Manage Sins",
+  "serviceIcon": "book.png",
+  "leaveLabel": "Leave",
+  "shop": []
+}

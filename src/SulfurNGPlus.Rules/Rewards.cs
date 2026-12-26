@@ -26,6 +26,10 @@ public sealed class Rewards
     public decimal SulfPercent => 5m * Sin;
     public decimal RareLootPercent => 2.5m * Sin;
     public decimal WeaponXpPercent => 2.5m * Sin;
+    public double ItemDropFactor => 1 + 0.0375 * Sin;
+    public double SulfFactor => 1 + 0.05 * Sin;
+    public double RareLootFactor => 1 + 0.025 * Sin;
+    public double WeaponXpFactor => 1 + 0.025 * Sin;
     public IReadOnlyList<decimal> QualityPercent { get; }
 
     public Rewards(int sin)

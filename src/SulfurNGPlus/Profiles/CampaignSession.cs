@@ -40,18 +40,18 @@ internal sealed class CampaignSession
 {
     private readonly ProfileStore store;
     private readonly Action<string> log;
-    private readonly bool testing;
+    private readonly Func<Modifier, bool> available;
     public Profile Current { get; private set; }
     public Expedition? Active { get; private set; }
     public string Route { get; private set; } = "";
     public int Stage { get; private set; } = -1;
     private Expedition? pendingExit;
 
-    public CampaignSession(ProfileStore store, Profile current, bool testing, Action<string> log)
+    public CampaignSession(ProfileStore store, Profile current, Func<Modifier, bool> available, Action<string> log)
     {
         this.store = store;
         Current = current;
-        this.testing = testing;
+        this.available = available;
         this.log = log;
     }
 
@@ -77,11 +77,14 @@ internal sealed class CampaignSession
     public bool Start(string route, int stage, bool fromChurch, int? resumeTick = null)
     {
         if (Active != null || stage < 0 || !Campaign.Resolve(route).HasValue) return false;
-        // Positive Sin is fixture-only until the actual combat hooks exist.
-        if (Current.Progress.Selection.Sin > 0 && !(testing && Current.TestModified))
+        // Never pay for a penalty this hook group cannot apply.
+        foreach (var definition in SinSelection.Definitions)
         {
-            log("event=reject source=native reason=inactive_modifiers");
-            return false;
+            if (Current.Progress.Selection.Ranks[(int)definition.Id] > 0 && !available(definition.Id))
+            {
+                log($"event=reject source=native reason=inactive_modifier modifier={definition.Id}");
+                return false;
+            }
         }
         var p = Current.Progress;
         if (resumeTick.HasValue)
