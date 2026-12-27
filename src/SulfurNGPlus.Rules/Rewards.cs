@@ -28,6 +28,12 @@ public sealed class Rewards
     public double SulfFactor => 1 + 0.05 * Sin;
     public double RareLootFactor => 1 + 0.025 * Sin;
     public double WeaponXpFactor => 1 + 0.025 * Sin;
+    public int ExtraWeaponWeight => (Sin + 1) / 2;
+    public int ExtraScrollWeight => (Sin + 2) / 4;
+    public double AdvancedScrollChance => Sin / 160.0;
+    public double RareWeaponFactor => 1 + Sin / 80.0;
+    public float DropCooldownFactor => 1f - Sin / 120f;
+    public float DepartureCooldownFactor => 1f - Sin / 80f;
     public IReadOnlyList<decimal> EnhancementPercent { get; }
 
     public Rewards(int sin)

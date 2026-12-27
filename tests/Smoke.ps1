@@ -188,6 +188,9 @@ try {
     if ($rollHits -ne 1) { throw "Expected one main loot chance roll; found $rollHits." }
     foreach ($privateHook in @(
         @('GetCombinedTable', 'System.Boolean'),
+        @('GetLootTypeDecision', 'System.Boolean'),
+        @('SetDropOnCooldown', 'PerfectRandom.Sulfur.Core.Items.ItemType'),
+        @('SetCooldownsOnLeaveChurch', ''),
         @('GetBreakableLootTable', ''),
         @('SpawnSelectedItems', 'System.Collections.Generic.List`1<PerfectRandom.Sulfur.Core.Items.ItemDefinition>,UnityEngine.Vector3,PerfectRandom.Sulfur.Core.LevelGeneration.Room,System.Boolean')
     )) {
@@ -197,6 +200,16 @@ try {
         })
         if ($matchesPrivate.Count -ne 1) { throw "Missing private reward helper: $($privateHook[0])" }
     }
+    $timers = @($loot.Fields | Where-Object { $_.Name -eq 'dropCooldowns' -and $_.FieldType.FullName -eq 'System.Single[]' })
+    if ($timers.Count -ne 1) { throw 'Missing loot cooldown array.' }
+    $decision = ($loot.Methods | Where-Object Name -eq 'GetLootTypeDecision').Body.Instructions
+    $draws = @($decision | Where-Object {
+        $_.Operand.Name -eq 'Range' -and $_.Operand.DeclaringType.FullName -eq 'UnityEngine.Random' -and
+        $_.Operand.ReturnType.FullName -eq 'System.Int32' -and $_.Previous.Operand.Name -eq 'get_Count' -and
+        $_.Previous.Operand.DeclaringType.FullName -eq 'System.Collections.Generic.List`1<PerfectRandom.Sulfur.Core.Items.ItemType>'
+    })
+    if ($draws.Count -ne 1) { throw 'Expected one loot category list draw.' }
+    Write-Host 'PASS: bonus loot draw, scroll table path and cooldown hooks.'
     $select = @($loot.Methods | Where-Object { $_.Name -eq 'SelectItemsFromTable' -and $_.Parameters.Count -eq 1 })[0]
     $si = @($select.Body.Instructions)
     $ticketHits = 0

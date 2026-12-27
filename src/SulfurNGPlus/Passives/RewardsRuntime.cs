@@ -37,7 +37,7 @@ internal sealed class DropContext
 // immutable active campaign selection. If any signature or IL pattern fails,
 // the entire group is removed, so the Book and departure gate block positive
 // ranks instead of promising passive rewards that cannot be applied.
-internal sealed class RewardsRuntime
+internal sealed partial class RewardsRuntime
 {
     private static RewardsRuntime? active;
     private readonly Plugin owner;
@@ -89,6 +89,7 @@ internal sealed class RewardsRuntime
             patches.Patch(select, transpiler: new HarmonyMethod(typeof(RareLootPatch), nameof(RareLootPatch.Transpiler)));
             patches.Patch(addXp, prefix: Method(nameof(ExperiencePrefix)));
             patches.Patch(devXp, prefix: Method(nameof(SyntheticExperiencePrefix)));
+            InstallBonusLoot(getCombinedTable);
 
             installed = true;
             owner.RewardLog("event=rewards_hooks_ready source=native passive=4 itemDrop sulf rareLoot weaponXp");
@@ -108,6 +109,8 @@ internal sealed class RewardsRuntime
         ItemDropPatch.ScaleChance = value => value;
         RareLootPatch.Adjust = (ticket, expanded, totalWeight) => ticket;
         drops.Clear();
+        if (advanced != null) UnityEngine.Object.Destroy(advanced);
+        advanced = null;
         try { patches.UnpatchSelf(); }
         catch (Exception e) { Fail("unpatch", e); }
         if (ReferenceEquals(active, this)) active = null;
@@ -226,7 +229,8 @@ internal sealed class RewardsRuntime
         catch (Exception e) { runtime.Fail("coins", e); }
     }
 
-    // ---------- Rare non-weapon weighted choice ----------
+    // Dedicated weapon tables use half the Sin bonus. Mixed tables retain
+    // the original non-weapon rule, including the quest exclusion.
 
     private int AdjustRareTicket(int ticket, IList expanded, int totalWeight)
     {
@@ -235,17 +239,34 @@ internal sealed class RewardsRuntime
         double factor = selection.Rewards.RareLootFactor;
         if (!(factor > 1.0)) return ticket;
 
+        bool weapons = true;
+        foreach (var entry in expanded)
+            if (!(entry is ItemDefinition definition) || definition.ItemType != ItemType.Weapon)
+            {
+                weapons = false;
+                break;
+            }
+        if (weapons) factor = selection.Rewards.RareWeaponFactor;
         var rare = new List<int>(totalWeight);
         var ordinary = new List<int>(totalWeight);
         for (int i = 0; i < expanded.Count; i++)
         {
             var item = expanded[i] as ItemDefinition;
-            bool eligibleRare = item != null && item.ItemType != ItemType.Weapon &&
+            bool eligibleRare = item != null && (weapons || item.ItemType != ItemType.Weapon) &&
                 item.ItemType != ItemType.Quest && item.itemQuality >= ItemQuality.Rare;
             (eligibleRare ? rare : ordinary).Add(i);
         }
         if (rare.Count == 0 || ordinary.Count == 0) return ticket;
         int nativeRare = rare.Count;
+        if (weapons)
+        {
+            // Avoid rounding away the bonus on small weapon tables.
+            double chance = Math.Min(1, factor * nativeRare / totalWeight);
+            var group = NextRandom() < chance || chance >= 1 ? rare : ordinary;
+            rareAdjusted++;
+            telemetry.Record("rare_weapon_chance", (float)nativeRare / totalWeight, (float)chance);
+            return group[UnityEngine.Random.Range(0, group.Count)];
+        }
         int threshold = RewardMath.AdjustedRareTicketThreshold(totalWeight, nativeRare, factor);
         if (threshold <= nativeRare) return ticket;
         if (threshold > totalWeight) threshold = totalWeight;

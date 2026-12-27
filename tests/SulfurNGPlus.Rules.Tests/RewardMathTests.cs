@@ -7,6 +7,23 @@ namespace SulfurNGPlus.Rules.Tests;
 public sealed class RewardMathTests
 {
     [Theory]
+    [InlineData(0, 20, 5, 360, 120, 0, 1)]
+    [InlineData(5, 23, 6, 345, 112.5, .03125, 1.0625)]
+    [InlineData(20, 30, 10, 300, 90, .125, 1.25)]
+    [InlineData(40, 40, 15, 240, 60, .25, 1.5)]
+    public void BonusLootScalesWithActiveSin(int sin, int weapons, int scrolls,
+        double seconds, double initial, double advanced, double rare)
+    {
+        var rewards = new Rewards(sin);
+        Assert.Equal(weapons, 20 + rewards.ExtraWeaponWeight);
+        Assert.Equal(scrolls, 5 + rewards.ExtraScrollWeight);
+        Assert.Equal(seconds, 360 * rewards.DropCooldownFactor, 3);
+        Assert.Equal(initial, 120 * rewards.DepartureCooldownFactor, 3);
+        Assert.Equal(advanced, rewards.AdvancedScrollChance);
+        Assert.Equal(rare, rewards.RareWeaponFactor);
+    }
+
+    [Theory]
     [InlineData(0, 1.0, 1.0, 1.0, 1.0)]
     [InlineData(1, 1.0375, 1.05, 1.025, 1.025)]
     [InlineData(5, 1.1875, 1.25, 1.125, 1.125)]
