@@ -17,9 +17,9 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace SulfurNGPlus.TestHarness;
 
-[BepInPlugin("sulfur.ngplus.testharness", "SULFUR NG+ Test Harness", "0.9.0")]
+[BepInPlugin("sulfur.ngplus.testharness", "SULFUR NG+ Test Harness", "0.9.1")]
 [BepInProcess("Sulfur.exe")]
-[BepInDependency("sulfur.ngplus.core", "0.9.0")]
+[BepInDependency("sulfur.ngplus.core", "0.9.1")]
 public sealed class HarnessPlugin : BaseUnityPlugin
 {
     private const string HarnessFolder = "SulfurNGPlus/harness";

@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace SulfurNGPlus;
 
-[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.9.0")]
+[BepInPlugin("sulfur.ngplus.core", "SULFUR NG+", "0.9.1")]
 [BepInProcess("Sulfur.exe")]
 [BepInDependency(NpcFramework, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency(Pressure, BepInDependency.DependencyFlags.SoftDependency)]
@@ -63,7 +63,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
     private void Awake()
     {
-        Logger.LogInfo("[NG+] Phase 9: verification build (0.9.0). Gameplay features match Phase 8 with save-callback latch and compatibility checks.");
+        Logger.LogInfo("[NG+] SULFUR NG+ 0.9.1: Sin-scaled weapon and enchantment loot.");
         Logger.LogInfo($"[NG+] Rules: {SinSelection.Definitions.Count} modifiers, " +
             $"{SinSelection.MaxTier} tiers, {SinSelection.MaxSin} maximum Sin.");
         ReportPlugin(NpcFramework);
